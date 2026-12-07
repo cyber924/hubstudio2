@@ -14,7 +14,7 @@ dotenv.config();
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const siteId = process.env.APP_SITE_ID || 'hub2';
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME || '허브스튜디오2';
+const siteName = '다운나라 스토어';
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
@@ -462,7 +462,7 @@ app.get('/robots.txt', (_req: Request, res: Response) => {
 
 app.get('/sitemap.xml', async (_req: Request, res: Response) => {
   const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
-  const pages = ['/', '/webzine'].map(path => `<url><loc>${escapeHtml(SITE_URL + path)}</loc></url>`);
+  const pages = ['/', '/about', '/webzine'].map(path => `<url><loc>${escapeHtml(SITE_URL + path)}</loc></url>`);
   for (const project of projects) {
     pages.push(`<url><loc>${escapeHtml(SITE_URL + articlePath(project))}</loc><lastmod>${escapeHtml(project.updatedAt)}</lastmod></url>`);
   }
@@ -476,6 +476,17 @@ app.get('/blog/:id', async (req: Request, res: Response) => {
 
 // Keep the legacy list URL as a permanent redirect; individual /blog/:id pages remain indexed.
 app.get('/blog', (_req: Request, res: Response) => res.redirect(308, '/webzine'));
+
+app.get('/about', async (req: Request, res: Response) => {
+  const title = '다운나라 스토어 소개 | DOWNNARA.STORE';
+  const description = '여행과 생활의 이야기를 읽고, 만들고, 내려받는 다운나라 스토어를 소개합니다.';
+  let template = await htmlTemplate(req);
+  template = template.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  template = template.replace('</head>', `<meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${SITE_URL}/about"><meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE_URL}/about"></head>`);
+  const body = `<main><h1>다운나라 스토어: 읽고, 만들고, 필요한 이야기를 내려받으세요</h1><p>${escapeHtml(description)}</p><h2>여행과 생활 웹진</h2><p>사진과 함께 여행과 일상의 이야기를 읽어보세요.</p><h2>콘텐츠 제작과 다운로드</h2><p>마일로와 함께 콘텐츠를 만들고 공개 웹진의 글을 텍스트나 PDF로 보관할 수 있습니다.</p><a href="/webzine">웹진 둘러보기</a></main>`;
+  template = template.replace(/<div id="root">\s*<\/div>/, `<div id="root">${body}</div>`);
+  res.status(200).type('html').send(template);
+});
 
 for (const route of ['/', '/webzine']) app.get(route, async (req: Request, res: Response) => {
   const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
@@ -546,3 +557,4 @@ if (!process.env.VERCEL) app.listen(PORT, '0.0.0.0', () => {
 });
 
 export default app;
+

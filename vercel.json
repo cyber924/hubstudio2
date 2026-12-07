@@ -19,6 +19,10 @@
       "dest": "/api/index?__route=/"
     },
     {
+      "src": "/about",
+      "dest": "/api/index?__route=/about"
+    },
+    {
       "src": "/webzine",
       "dest": "/api/index?__route=/webzine"
     },

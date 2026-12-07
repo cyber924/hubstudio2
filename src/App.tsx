@@ -1,5 +1,7 @@
+import AboutPage from './AboutPage';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
+  BookOpen,
   Compass, 
   PenTool, 
   Bot, 
@@ -162,11 +164,11 @@ interface AgentThread {
   createdAt: string;
 }
 
-type ViewType = 'magazine' | 'studio' | 'agent' | 'webzine' | 'projects' | 'blog-view';
+type ViewType = 'about' | 'magazine' | 'studio' | 'agent' | 'webzine' | 'projects' | 'blog-view';
 
 export default function App() {
   // Navigation & Core States
-  const [currentView, setCurrentView] = useState<ViewType>(window.location.pathname.startsWith('/blog/') ? 'blog-view' : ['/webzine', '/blog'].includes(window.location.pathname) ? 'webzine' : 'magazine');
+  const [currentView, setCurrentView] = useState<ViewType>(window.location.pathname === '/about' ? 'about' : window.location.pathname.startsWith('/blog/') ? 'blog-view' : ['/webzine', '/blog'].includes(window.location.pathname) ? 'webzine' : 'magazine');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [is404Error, setIs404Error] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ uid: string; email: string | null; name: string } | null>(null);
@@ -231,8 +233,8 @@ export default function App() {
   // Advanced Google & Naver Search Optimization (SEO) & JSON-LD Injection
   useEffect(() => {
     if (activeProject) {
-      const titleStr = `${activeProject.title} – Hub Studio 2`;
-      const descStr = activeProject.content?.description || "Hub Studio 2에서 창작된 고품질 인공지능 매거진 아티클입니다.";
+      const titleStr = `${activeProject.title} – DOWNNARA.STORE`;
+      const descStr = activeProject.content?.description || "DOWNNARA.STORE에서 창작된 고품질 인공지능 매거진 아티클입니다.";
       
       // Update HTML metadata dynamically
       document.title = titleStr;
@@ -299,7 +301,7 @@ export default function App() {
         },
         "publisher": {
           "@type": "Organization",
-          "name": "Hub Studio 2",
+          "name": "DOWNNARA.STORE",
           "logo": {
             "@type": "ImageObject",
             "url": "https://images.unsplash.com/photo-1542038784456-1ea8e935640e"
@@ -315,7 +317,7 @@ export default function App() {
       script.innerHTML = JSON.stringify(schemaData);
       document.head.appendChild(script);
     } else {
-      document.title = "Hub Studio 2 – 감성 AI 매거진 에디토리얼 하우스";
+      document.title = "DOWNNARA.STORE – 감성 AI 매거진 에디토리얼 하우스";
     }
   }, [activeProject, images]);
 
@@ -412,7 +414,8 @@ export default function App() {
     const viewParam = params.get('view');
     const articleIdParam = params.get('articleId');
 
-    if (['/webzine', '/blog'].includes(pathname)) {
+    if (pathname === '/about') { setCurrentView('about');
+    } else if (['/webzine', '/blog'].includes(pathname)) {
       setCurrentView('webzine');
     } else if (pathname.startsWith('/blog/')) {
       const parts = pathname.split('/');
@@ -504,7 +507,7 @@ export default function App() {
       }
 
       const pTitle = readingArticle.content.title || readingArticle.title || '감성 매거진 아티클';
-      document.title = `${pTitle} | Hub Studio 2`;
+      document.title = `${pTitle} | DOWNNARA.STORE`;
       const descEl = document.querySelector('meta[name="description"]');
       if (descEl) descEl.setAttribute('content', readingArticle.content.description || '');
 
@@ -522,13 +525,18 @@ export default function App() {
       if (window.location.pathname.startsWith('/blog/')) {
         window.history.pushState({}, '', '/webzine');
       }
-      document.title = "공식 웹진 아카이브 - Hub Studio 2";
+      document.title = "공식 웹진 아카이브 - DOWNNARA.STORE";
       const descEl = document.querySelector('meta[name="description"]');
       if (descEl) descEl.setAttribute('content', "심사를 거쳐 최고 랭킹 점수를 획득하고 공식 발간된 슬로우 라이프스타일 저널 목록입니다.");
+    } else if (currentView === 'about') {
+      window.history.replaceState({}, '', '/about');
+      document.title = '다운나라 스토어 소개 | DOWNNARA.STORE';
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + '/about');
+      document.querySelector('meta[name="description"]')?.setAttribute('content', '여행과 생활의 이야기를 읽고 만들고 내려받는 다운나라 스토어를 소개합니다.');
     } else if (currentView !== 'blog-view') {
       window.history.replaceState({}, '', currentView === 'magazine' ? '/' : `/?view=${currentView}`);
       document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + '/');
-      document.title = "Hub Studio 2 (허브스튜디오2) - 감성 라이프스타일 비주얼 매거진";
+      document.title = "DOWNNARA.STORE (허브스튜디오2) - 감성 라이프스타일 비주얼 매거진";
       const descEl = document.querySelector('meta[name="description"]');
       if (descEl) descEl.setAttribute('content', "공통 이미지 자산을 감성적 가치로 큐레이션하여 깊이 있는 여행·생활 콘텐츠를 발행하는 라이프스타일 비주얼 매거진 서비스입니다.");
     }
@@ -1183,6 +1191,18 @@ export default function App() {
   };
 
   // EXPORTS
+  const downloadText = () => {
+    if (!readingArticle?.content) return;
+    const c = readingArticle.content;
+    const text = [c.title || readingArticle.title, c.description, c.intro, ...(c.sections || []).flatMap((x:any)=>[x.heading,x.body,x.caption]), c.closing, ...(c.faq || []).flatMap((x:any)=>[x.question,x.answer])].filter(Boolean).join('\n\n');
+    const blob = new Blob(['\ufeff'+text], {type:'text/plain;charset=utf-8'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=(c.title || '다운나라 콘텐츠').replace(/[\\/:*?"<>|]/g,'_').slice(0,100)+'.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  const printPdf = () => {
+    if (!readingArticle?.content) return;
+    const w=window.open('','_blank'); if(!w){showToast('인쇄 창이 차단되었습니다. 팝업을 허용해주세요.','error');return;}
+    const d=w.document,c=readingArticle.content; d.title=c.title||readingArticle.title||'다운나라 스토어'; const style=d.createElement('style');style.textContent='body{font-family:system-ui,sans-serif;line-height:1.8;color:#222;max-width:760px;margin:40px auto;padding:0 24px}h1{font-size:26px}h2{margin-top:32px;font-size:19px}p{white-space:pre-wrap}img{max-width:100%;max-height:400px;object-fit:contain}figure{margin:24px 0}figcaption{font-size:12px;color:#666}@media print{body{margin:0}button{display:none}}';d.head.appendChild(style);
+    const add=(tag:string,value:any,parent:HTMLElement=d.body)=>{if(!value)return;const el=d.createElement(tag);el.textContent=String(value);parent.appendChild(el);};add('h1',c.title||readingArticle.title);add('p',c.description);add('p',c.intro);for(const section of c.sections||[]){add('h2',section.heading);const image=section.imageId&&getImgById(section.imageId);if(image?.thumbnailUrl && /^(https?:|\/)/.test(image.thumbnailUrl)){const figure=d.createElement('figure'),img=d.createElement('img');img.src=image.thumbnailUrl;img.alt=section.alt||section.heading||'';figure.appendChild(img);add('figcaption',section.caption,figure);d.body.appendChild(figure)}add('p',section.body);}add('p',c.closing);for(const f of c.faq||[]){add('h2',f.question);add('p',f.answer);}const button=d.createElement('button');button.textContent='인쇄 / PDF로 저장';button.onclick=()=>w.print();d.body.prepend(button);w.focus();
+  };
   const handleCopyRawText = () => {
     if (!readingArticle) return;
     const content = readingArticle.content as BlogContent;
@@ -1384,12 +1404,13 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
             onClick={() => setCurrentView('magazine')} 
             className="text-2xl font-serif tracking-tight font-extrabold text-neutral-900 hover:opacity-80 transition-opacity"
           >
-            Hub Studio <span className="text-[#B23B1E]">2</span>
+            DOWNNARA<span className="text-[#B23B1E]">.STORE</span>
           </button>
         </div>
 
         {/* Zone 2: Navigation link group */}
         <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-neutral-600">
+          <button onClick={() => setCurrentView('about')} className={`hover:text-neutral-900 py-1 ${currentView === 'about' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}>소개</button>
           <button 
             onClick={() => setCurrentView('magazine')} 
             className={`hover:text-neutral-900 transition-colors py-1 ${currentView === 'magazine' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}
@@ -1497,7 +1518,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
             >
               <div>
                 <div className="flex items-center justify-between border-b border-neutral-100 pb-4 mb-6">
-                  <span className="font-serif font-bold text-xl text-neutral-900">Hub Studio <span className="text-[#B23B1E]">2</span></span>
+                  <span className="font-serif font-bold text-xl text-neutral-900">DOWNNARA<span className="text-[#B23B1E]">.STORE</span></span>
                   <button 
                     onClick={() => setMobileMenuOpen(false)}
                     className="p-2 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg"
@@ -1508,6 +1529,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                 </div>
 
                 <nav className="flex flex-col gap-3">
+                  <button onClick={() => { setCurrentView('about'); setMobileMenuOpen(false); }} className="flex items-center gap-3.5 text-left py-3.5 px-4 rounded-xl text-sm text-neutral-600"><BookOpen className="w-4 h-4"/>서비스 소개</button>
                   <button 
                     onClick={() => { setCurrentView('magazine'); setMobileMenuOpen(false); }}
                     className={`flex items-center gap-3.5 text-left py-3.5 px-4 rounded-xl transition-all font-medium text-sm ${currentView === 'magazine' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:bg-neutral-100'}`}
@@ -1593,6 +1615,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
       {/* Main Content Area */}
       <main className="flex-grow">
+        {currentView === 'about' && <AboutPage navigate={setCurrentView}/>}
         {is404Error ? (
           <div className="min-h-[70vh] flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto">
             <svg className="w-16 h-16 text-[#B23B1E] mb-6" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -2837,8 +2860,10 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
                 {/* Export Toolbar panel */}
                 <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 mb-10 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs font-mono text-neutral-500">📥 내보내기 및 스토리지 옵션</span>
-                  <div className="flex gap-2">
+                  <span className="text-xs font-mono text-neutral-500">공개 콘텐츠 다운로드</span>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={downloadText} className="px-3.5 py-2 bg-[#203a30] rounded-lg text-xs font-semibold text-white flex items-center gap-1.5"><Download className="w-3.5 h-3.5"/> 텍스트 다운로드</button>
+                    <button onClick={printPdf} className="px-3.5 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-semibold text-neutral-700 flex items-center gap-1.5"><Download className="w-3.5 h-3.5"/> PDF로 저장</button>
                     <button 
                       onClick={handleCopyRawText}
                       className="px-3.5 py-2 bg-white border border-neutral-200 hover:border-amber-400 rounded-lg text-xs font-semibold text-neutral-700 transition-colors flex items-center gap-1.5"
@@ -3077,8 +3102,8 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
       {/* Magazine Footer */}
       <footer className="border-t border-neutral-200 bg-neutral-50 px-12 py-8 mt-auto text-center md:text-left flex flex-col md:flex-row items-center justify-between text-xs text-neutral-400">
         <div>
-          <span className="font-serif font-bold text-neutral-800 text-sm">Hub Studio 2</span>
-          <p className="mt-1">© 2026 Hub Studio 2. 여행과 자연, 아늑한 순간을 기록하는 공동의 콘텐츠 작업실.</p>
+          <span className="font-serif font-bold text-neutral-800 text-sm">DOWNNARA.STORE</span>
+          <p className="mt-1">© 2026 DOWNNARA.STORE. 여행과 자연, 아늑한 순간을 기록하는 공동의 콘텐츠 작업실.</p>
         </div>
         <div className="flex gap-4 mt-4 md:mt-0 font-mono">
           <span>APP_SITE_ID: {config?.siteId || 'hub2'}</span>
@@ -3159,3 +3184,4 @@ function BookOpenFallback() {
     </div>
   );
 }
+
