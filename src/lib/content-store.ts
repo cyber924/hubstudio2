@@ -65,7 +65,7 @@ async function listThreads(){
   const rows=await driver.query('contentProjects',[['ownerId',uid],['recordType','reviewMessage']]);
   const groups=new Map<string,any>();
   for(const m of rows){
-   if(m.sourceSite!=='hub2'||!m.articleId?.startsWith(`hub2_${uid}_`))continue;
+   if(m.sourceSite!=='hub2'||!m.articleId?.startsWith(`hub2_${uid}_`)||m.articleId===`hub2_${uid}_milo_daily`)continue;
    const id=m.articleId.slice(`hub2_${uid}_`.length);
    let t=groups.get(id);if(!t){t={id,messages:[],updatedAt:m.createdAt,title:'새 대화'};groups.set(id,t);}
    t.messages.push({id:m.messageId,role:m.role==='assistant'?'model':m.role,content:m.text,createdAt:m.createdAt,...(m.resultJson?JSON.parse(m.resultJson):{})});
@@ -171,3 +171,4 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
   }
   return remote(url,options);
 }
+

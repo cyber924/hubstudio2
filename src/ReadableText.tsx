@@ -1,0 +1,3 @@
+import React from 'react';
+export function plainText(value:unknown){return String(value||'').replace(/^\s{0,3}#{1,6}\s+/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1');}
+export function ReadableText({text}:{text:unknown}){const lines=String(text||'').split(/\r?\n/);return <div className="space-y-3">{lines.map((line,i)=>{const heading=line.match(/^\s{0,3}#{1,6}\s+(.+)$/),content=(heading?.[1]||line).split(/(\*\*[^*]+\*\*)/g).map((part,j)=>part.startsWith('**')&&part.endsWith('**')?<strong key={j}>{part.slice(2,-2)}</strong>:part);return heading?<h3 key={i} className="mt-6 text-lg font-semibold text-neutral-900">{content}</h3>:line.trim()?<p key={i} className="leading-relaxed">{content}</p>:null})}</div>}

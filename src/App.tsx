@@ -1,3 +1,5 @@
+import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
+import {ReadableText,plainText} from './ReadableText';
 import AboutPage from './AboutPage';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
@@ -220,6 +222,9 @@ export default function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [agentInput, setAgentInput] = useState('');
+  const [dailyOn,setDailyOn]=useState(false);
+  const [dailyRows,setDailyRows]=useState<string[]>([]);
+  const [dailyError,setDailyError]=useState('');
   const [activeJob, setActiveJob] = useState<AgentJob | null>(null);
   const [voiceRecording, setVoiceRecording] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState('');
@@ -1115,7 +1120,7 @@ export default function App() {
           message: rawMsg,
           threadId,
           projectId: activeProject?.id,
-          autoPublish: autoPublishInStudio
+          autoPublish: autoPublishInStudio || (!/하지\s*마|하지\s*말|말고|취소|방법|어떻게|[?？]/.test(rawMsg) && /(?:즉시|지금|바로)\s*(?:발행|게시)|(?:발행|게시)\s*(?:해줘|해주세요)/.test(rawMsg))
         })
       });
       if (res.ok) {
@@ -1135,6 +1140,9 @@ export default function App() {
       setActiveJob(null);
     }
   };
+
+  useEffect(()=>{if(!currentUser)return;let live=true;const refresh=async()=>{try{const [on,rows]=await Promise.all([dailyEnabled(),dailyStatus()]);if(live){setDailyOn(on);setDailyRows(rows)}}catch(e){if(live)setDailyError(e instanceof Error?e.message:'매일 발행 상태 조회 실패')}};const run=()=>{if(document.visibilityState==='hidden')return;processDaily(images,remoteWithAuth).then(refresh).catch(e=>{if(live)setDailyError(e instanceof Error?e.message:'매일 발행 실패')})};refresh();if(images.length)run();const timer=setInterval(run,60000);window.addEventListener('focus',run);window.addEventListener('hub2-daily-update',refresh);return()=>{live=false;clearInterval(timer);window.removeEventListener('focus',run);window.removeEventListener('hub2-daily-update',refresh)}},[currentUser?.uid,images.length]);
+  const toggleDaily=async()=>{try{setDailyError('');await setDailyEnabled(!dailyOn);setDailyOn(!dailyOn);if(!dailyOn)await processDaily(images,remoteWithAuth);setDailyRows(await dailyStatus());}catch(e){setDailyError(e instanceof Error?e.message:'설정 실패')}};
 
   // VOICE COMMAND RECOGNITION (HTML5 Web Speech API integration)
   const handleToggleVoice = () => {
@@ -1194,14 +1202,14 @@ export default function App() {
   const downloadText = () => {
     if (!readingArticle?.content) return;
     const c = readingArticle.content;
-    const text = [c.title || readingArticle.title, c.description, c.intro, ...(c.sections || []).flatMap((x:any)=>[x.heading,x.body,x.caption]), c.closing, ...(c.faq || []).flatMap((x:any)=>[x.question,x.answer])].filter(Boolean).join('\n\n');
+    const text = [c.title || readingArticle.title, c.description, c.intro, ...(c.sections || []).flatMap((x:any)=>[x.heading,x.body,x.caption]), c.closing, ...(c.faq || []).flatMap((x:any)=>[x.question,x.answer])].filter(Boolean).map(plainText).join('\n\n');
     const blob = new Blob(['\ufeff'+text], {type:'text/plain;charset=utf-8'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=(c.title || '다운나라 콘텐츠').replace(/[\\/:*?"<>|]/g,'_').slice(0,100)+'.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   const printPdf = () => {
     if (!readingArticle?.content) return;
     const w=window.open('','_blank'); if(!w){showToast('인쇄 창이 차단되었습니다. 팝업을 허용해주세요.','error');return;}
     const d=w.document,c=readingArticle.content; d.title=c.title||readingArticle.title||'다운나라 스토어'; const style=d.createElement('style');style.textContent='body{font-family:system-ui,sans-serif;line-height:1.8;color:#222;max-width:760px;margin:40px auto;padding:0 24px}h1{font-size:26px}h2{margin-top:32px;font-size:19px}p{white-space:pre-wrap}img{max-width:100%;max-height:400px;object-fit:contain}figure{margin:24px 0}figcaption{font-size:12px;color:#666}@media print{body{margin:0}button{display:none}}';d.head.appendChild(style);
-    const add=(tag:string,value:any,parent:HTMLElement=d.body)=>{if(!value)return;const el=d.createElement(tag);el.textContent=String(value);parent.appendChild(el);};add('h1',c.title||readingArticle.title);add('p',c.description);add('p',c.intro);for(const section of c.sections||[]){add('h2',section.heading);const image=section.imageId&&getImgById(section.imageId);if(image?.thumbnailUrl && /^(https?:|\/)/.test(image.thumbnailUrl)){const figure=d.createElement('figure'),img=d.createElement('img');img.src=image.thumbnailUrl;img.alt=section.alt||section.heading||'';figure.appendChild(img);add('figcaption',section.caption,figure);d.body.appendChild(figure)}add('p',section.body);}add('p',c.closing);for(const f of c.faq||[]){add('h2',f.question);add('p',f.answer);}const button=d.createElement('button');button.textContent='인쇄 / PDF로 저장';button.onclick=()=>w.print();d.body.prepend(button);w.focus();
+    const add=(tag:string,value:any,parent:HTMLElement=d.body)=>{if(!value)return;const el=d.createElement(tag);el.textContent=plainText(value);parent.appendChild(el);};add('h1',c.title||readingArticle.title);add('p',c.description);add('p',c.intro);for(const section of c.sections||[]){add('h2',section.heading);const image=section.imageId&&getImgById(section.imageId);if(image?.thumbnailUrl && /^(https?:|\/)/.test(image.thumbnailUrl)){const figure=d.createElement('figure'),img=d.createElement('img');img.src=image.thumbnailUrl;img.alt=section.alt||section.heading||'';figure.appendChild(img);add('figcaption',section.caption,figure);d.body.appendChild(figure)}add('p',section.body);}add('p',c.closing);for(const f of c.faq||[]){add('h2',f.question);add('p',f.answer);}const button=d.createElement('button');button.textContent='인쇄 / PDF로 저장';button.onclick=()=>w.print();d.body.prepend(button);w.focus();
   };
   const handleCopyRawText = () => {
     if (!readingArticle) return;
@@ -2076,7 +2084,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                         value={toneInput}
                         onChange={(e) => setToneInput(e.target.value)}
                         placeholder="예) 차분하고 이성적인 에세이조"
-                        className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:border-[#B23B1E]"
+                        className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:bordr-[#B23B1E]"
                       />
                     </div>
                   </div>
@@ -2345,6 +2353,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
         )}
 
         {/* VIEW 3: AGENT CO-PILOT */}
+        {currentView === 'agent' && currentUser && <div className="max-w-7xl mx-auto px-6 pt-6"><div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm"><div className="flex flex-wrap justify-between gap-3"><div><strong>마일로 에이전트 매일 발행</strong><p className="mt-1 text-xs text-neutral-600">매일 오전 8시 · 여행, 맛집, 생활 콘텐츠 각 1건</p></div><button onClick={toggleDaily} className="rounded-lg bg-[#213a30] px-4 py-2 text-xs font-semibold text-white">매일 발행 {dailyOn?'끄기':'켜기'}</button></div><p className="mt-2 text-xs text-neutral-500">로그인 후 방문하거나 사이트를 열어둔 동안 예약 시각이 지난 콘텐츠를 생성하고 발행합니다.</p><div className="mt-2 flex flex-wrap gap-2">{dailyRows.map((x,i)=><span key={i} className="rounded-full bg-white px-3 py-1 text-xs">{['여행','맛집','생활'][i]} · {x}</span>)}</div>{dailyError&&<p className="mt-2 text-xs text-red-700" role="alert">{dailyError}</p>}</div></div>}
         {currentView === 'agent' && (
           <div className="max-w-7xl mx-auto px-6 py-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-[calc(100vh-140px)]">
@@ -2882,9 +2891,9 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                 {/* Immersive prose reading */}
                 <div className="prose prose-neutral max-w-none text-neutral-800 text-sm md:text-base leading-relaxed space-y-8">
                   
-                  <p className="text-neutral-700 text-sm md:text-base font-serif italic mb-8">
-                    {readingArticle.content.intro}
-                  </p>
+                  <div className="text-neutral-700 text-sm md:text-base font-serif italic mb-8">
+                    <ReadableText text={readingArticle.content.intro} />
+                  </div>
 
                   <div className="space-y-12">
                     {readingArticle.content.sections.map((s: any) => {
@@ -2892,7 +2901,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       return (
                         <div key={s.id} className="space-y-4">
                           <h3 className="text-xl md:text-2xl font-serif font-bold text-neutral-900 mt-8 mb-2">
-                            {s.heading}
+                            {plainText(s.heading)}
                           </h3>
                           
                           {s.imageId && (
@@ -2904,13 +2913,13 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                               />
                               {s.caption && (
                                 <div className="p-3 bg-neutral-50 border-t border-neutral-100 text-center text-xs font-serif text-neutral-500">
-                                  {s.caption}
+                                  {plainText(s.caption)}
                                 </div>
                               )}
                             </div>
                           )}
                           
-                          <p className="whitespace-pre-wrap">{s.body}</p>
+                          <ReadableText text={s.body} />
                         </div>
                       );
                     })}
@@ -2923,8 +2932,8 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       <div className="space-y-4">
                         {readingArticle.content.faq.map((f: any, idx: number) => (
                           <div key={idx} className="space-y-1 border-b border-neutral-200/50 pb-3 last:border-0 last:pb-0">
-                            <p className="text-xs font-bold text-neutral-800">Q. {f.question}</p>
-                            <p className="text-xs text-neutral-600">A. {f.answer}</p>
+                            <p className="text-xs font-bold text-neutral-800">Q. {plainText(f.question)}</p>
+                            <p className="text-xs text-neutral-600">A. {plainText(f.answer)}</p>
                           </div>
                         ))}
                       </div>

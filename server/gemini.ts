@@ -239,7 +239,8 @@ ID: ${currentProject.id}
 상태: ${currentProject.status} (사용 중인 이미지 수: ${currentProject.selectedImageIds.length})`
     : '현재 진행 중인 프로젝트 없음';
 
-  const prompt = `대화 이력:
+  const prompt = `서비스 정보: 다운나라 스토어는 여행·생활 공개 웹진, 공개 글의 텍스트 다운로드와 PDF 저장, 이미지 기반 블로그 제작, 마일로 검수 및 내 보관함을 제공합니다. 매일 발행을 켜면 관리자가 로그인해 방문했을 때 예약 시각이 지난 글을 발행합니다. 수행하지 않은 작업을 완료했다고 주장하지 마세요.
+대화 이력:
 ${conversationHistory}
 
 사용 가능한 공통 이미지 허브 목록:
@@ -291,3 +292,4 @@ ${currentProjSummary}
   const sysInstruction = '당신은 사용자의 텍스트 및 음성 지시를 분석하여 필요한 기획, 작성, 검수, 교체, 저장, 발행 프로세스를 체계적으로 수행하는 "Hub Studio 2"의 만능 콘텐츠 AI 어시스턴트입니다.';
   return generateJson<any>(prompt, schema, sysInstruction);
 }
+
