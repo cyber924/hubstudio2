@@ -16,6 +16,14 @@ const PORT = Number(process.env.PORT) || 3000;
 const siteId = process.env.APP_SITE_ID || 'hub2';
 const siteName = '다운나라 스토어';
 
+// Keep the public web address and its sitemap on one canonical host.
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if ((req.headers.host || '').toLowerCase() === 'www.downnara.store') {
+    return res.redirect(308, `https://downnara.store${req.url}`);
+  }
+  next();
+});
+
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 

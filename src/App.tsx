@@ -283,7 +283,7 @@ export default function App() {
         ogUrl.setAttribute('property', 'og:url');
         document.head.appendChild(ogUrl);
       }
-      ogUrl.setAttribute('content', window.location.origin + window.location.pathname);
+      ogUrl.setAttribute('content', (['downnara.store','www.downnara.store','hubstudio2.vercel.app'].includes(window.location.hostname) ? 'https://downnara.store' : window.location.origin) + window.location.pathname);
 
       // JSON-LD structured data block management
       let jsonLdScript = document.getElementById('hub-studio-jsonld');
@@ -532,10 +532,10 @@ export default function App() {
         canonicalEl.setAttribute('rel', 'canonical');
         document.head.appendChild(canonicalEl);
       }
-      canonicalEl.setAttribute('href', window.location.origin + targetPath);
+      canonicalEl.setAttribute('href', (['downnara.store','www.downnara.store','hubstudio2.vercel.app'].includes(window.location.hostname) ? 'https://downnara.store' : window.location.origin) + targetPath);
     } else if (currentView === 'webzine') {
       window.history.replaceState({}, '', '/webzine');
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + '/webzine');
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', (['downnara.store','www.downnara.store','hubstudio2.vercel.app'].includes(window.location.hostname) ? 'https://downnara.store' : window.location.origin) + '/webzine');
       if (window.location.pathname.startsWith('/blog/')) {
         window.history.pushState({}, '', '/webzine');
       }
@@ -545,11 +545,11 @@ export default function App() {
     } else if (currentView === 'about') {
       window.history.replaceState({}, '', '/about');
       document.title = '다운나라 스토어 소개 | DOWNNARA.STORE';
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + '/about');
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', (['downnara.store','www.downnara.store','hubstudio2.vercel.app'].includes(window.location.hostname) ? 'https://downnara.store' : window.location.origin) + '/about');
       document.querySelector('meta[name="description"]')?.setAttribute('content', '여행과 생활 웹진을 읽고 마일로와 글을 만들며 공개 콘텐츠를 텍스트나 PDF로 보관하는 다운나라 스토어를 소개합니다.');
     } else if (currentView !== 'blog-view') {
       window.history.replaceState({}, '', currentView === 'magazine' ? '/' : `/?view=${currentView}`);
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + '/');
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', (['downnara.store','www.downnara.store','hubstudio2.vercel.app'].includes(window.location.hostname) ? 'https://downnara.store' : window.location.origin) + '/');
       document.title = "DOWNNARA.STORE (허브스튜디오2) - 감성 라이프스타일 비주얼 매거진";
       const descEl = document.querySelector('meta[name="description"]');
       if (descEl) descEl.setAttribute('content', "공통 이미지 자산을 감성적 가치로 큐레이션하여 깊이 있는 여행·생활 콘텐츠를 발행하는 라이프스타일 비주얼 매거진 서비스입니다.");
@@ -2086,12 +2086,13 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                         className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:border-[#B23B1E]"
                       />
                     </div>
-                    <div>                      <label className="block text-xs font-bold text-neutral-600 mb-1.5 uppercase tracking-wide">어조 / 문체</label>
+                    <div>
+                      <label className="block text-xs font-bold text-neutral-600 mb-1.5 uppercase tracking-wide">어조 / 문체</label>
                       <input 
                         type="text"
                         value={toneInput}
                         onChange={(e) => setToneInput(e.target.value)}
-                        placeholder="예) 차분하고 이성적인 에세이조"
+                        placeholder="예) 차하고 이성적인 에세이조"
                         className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:border-[#B23B1E]"
                       />
                     </div>
