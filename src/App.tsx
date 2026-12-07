@@ -166,6 +166,15 @@ interface AgentThread {
   createdAt: string;
 }
 
+function BrandMark() {
+  return <span className="inline-flex items-center gap-2.5 whitespace-nowrap" aria-label="다운나라스토어">
+    <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#a83c25] text-white shadow-sm">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4v10m-4-4 4 4 4-4M5 17v2h14v-2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    </span>
+    <span className="text-[15px] font-extrabold leading-none tracking-[-0.035em] text-[#242420]">DOWNNARA<span className="text-[#a83c25]">STORE</span></span>
+  </span>;
+}
+
 type ViewType = 'about' | 'magazine' | 'studio' | 'agent' | 'webzine' | 'projects' | 'blog-view';
 
 export default function App() {
@@ -1410,9 +1419,9 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
         <div className="flex items-center gap-2">
           <button 
             onClick={() => setCurrentView('magazine')} 
-            className="text-2xl font-serif tracking-tight font-extrabold text-neutral-900 hover:opacity-80 transition-opacity"
+            className="inline-flex items-center hover:opacity-80 transition-opacity"
           >
-            DOWNNARA<span className="text-[#B23B1E]">.STORE</span>
+            <BrandMark />
           </button>
         </div>
 
@@ -1526,7 +1535,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
             >
               <div>
                 <div className="flex items-center justify-between border-b border-neutral-100 pb-4 mb-6">
-                  <span className="font-serif font-bold text-xl text-neutral-900">DOWNNARA<span className="text-[#B23B1E]">.STORE</span></span>
+                  <BrandMark />
                   <button 
                     onClick={() => setMobileMenuOpen(false)}
                     className="p-2 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg"
@@ -2077,14 +2086,13 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                         className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:border-[#B23B1E]"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-neutral-600 mb-1.5 uppercase tracking-wide">어조 / 문체</label>
+                    <div>                      <label className="block text-xs font-bold text-neutral-600 mb-1.5 uppercase tracking-wide">어조 / 문체</label>
                       <input 
                         type="text"
                         value={toneInput}
                         onChange={(e) => setToneInput(e.target.value)}
                         placeholder="예) 차분하고 이성적인 에세이조"
-                        className="w-full text-xs p-3 bg-neutral-50 border border-eutral-200 rounded-lg focus:outline-none focus:border-[#B23B1E]"
+                        className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:border-[#B23B1E]"
                       />
                     </div>
                   </div>
@@ -3111,7 +3119,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
       {/* Magazine Footer */}
       <footer className="border-t border-neutral-200 bg-neutral-50 px-12 py-8 mt-auto text-center md:text-left flex flex-col md:flex-row items-center justify-between text-xs text-neutral-400">
         <div>
-          <span className="font-serif font-bold text-neutral-800 text-sm">DOWNNARA.STORE</span>
+          <BrandMark />
           <p className="mt-1">© 2026 DOWNNARA.STORE. 여행과 자연, 아늑한 순간을 기록하는 공동의 콘텐츠 작업실.</p>
         </div>
         <div className="flex gap-4 mt-4 md:mt-0 font-mono">
