@@ -537,7 +537,7 @@ export default function App() {
       window.history.replaceState({}, '', '/about');
       document.title = '다운나라 스토어 소개 | DOWNNARA.STORE';
       document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + '/about');
-      document.querySelector('meta[name="description"]')?.setAttribute('content', '여행과 생활의 이야기를 읽고 만들고 내려받는 다운나라 스토어를 소개합니다.');
+      document.querySelector('meta[name="description"]')?.setAttribute('content', '여행과 생활 웹진을 읽고 마일로와 글을 만들며 공개 콘텐츠를 텍스트나 PDF로 보관하는 다운나라 스토어를 소개합니다.');
     } else if (currentView !== 'blog-view') {
       window.history.replaceState({}, '', currentView === 'magazine' ? '/' : `/?view=${currentView}`);
       document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + '/');
@@ -1418,7 +1418,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
         {/* Zone 2: Navigation link group */}
         <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-neutral-600">
-          <button onClick={() => setCurrentView('about')} className={`hover:text-neutral-900 py-1 ${currentView === 'about' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}>소개</button>
+          <a href="/about" onClick={e => { e.preventDefault(); setCurrentView('about'); }} className={`hover:text-neutral-900 py-1 ${currentView === 'about' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}>소개</a>
           <button 
             onClick={() => setCurrentView('magazine')} 
             className={`hover:text-neutral-900 transition-colors py-1 ${currentView === 'magazine' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}
@@ -2084,7 +2084,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                         value={toneInput}
                         onChange={(e) => setToneInput(e.target.value)}
                         placeholder="예) 차분하고 이성적인 에세이조"
-                        className="w-full text-xs p-3 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:bordr-[#B23B1E]"
+                        className="w-full text-xs p-3 bg-neutral-50 border border-eutral-200 rounded-lg focus:outline-none focus:border-[#B23B1E]"
                       />
                     </div>
                   </div>

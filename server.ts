@@ -479,11 +479,11 @@ app.get('/blog', (_req: Request, res: Response) => res.redirect(308, '/webzine')
 
 app.get('/about', async (req: Request, res: Response) => {
   const title = '다운나라 스토어 소개 | DOWNNARA.STORE';
-  const description = '여행과 생활의 이야기를 읽고, 만들고, 내려받는 다운나라 스토어를 소개합니다.';
+  const description = '여행과 생활 웹진을 읽고 마일로와 글을 만들며 공개 콘텐츠를 텍스트나 PDF로 보관하는 다운나라 스토어를 소개합니다.';
   let template = await htmlTemplate(req);
   template = template.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
-  template = template.replace('</head>', `<meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${SITE_URL}/about"><meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE_URL}/about"></head>`);
-  const body = `<main><h1>다운나라 스토어: 읽고, 만들고, 필요한 이야기를 내려받으세요</h1><p>${escapeHtml(description)}</p><h2>여행과 생활 웹진</h2><p>사진과 함께 여행과 일상의 이야기를 읽어보세요.</p><h2>콘텐츠 제작과 다운로드</h2><p>마일로와 함께 콘텐츠를 만들고 공개 웹진의 글을 텍스트나 PDF로 보관할 수 있습니다.</p><a href="/webzine">웹진 둘러보기</a></main>`;
+  template = template.replace('</head>', `<meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${SITE_URL}/about"><meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE_URL}/about"><meta property="og:image" content="${SITE_URL}/images/travel_jeju_coast.jpg"></head>`);
+  const body = `<main><nav><a href="/">다운나라 스토어</a> · <a href="/webzine">공개 웹진</a></nav><h1>다운나라 스토어: 좋은 이야기를 읽고 필요한 때 곁에 두다</h1><p>${escapeHtml(description)}</p><h2>이야기가 머무는 곳</h2><p>다운나라 스토어는 사진에서 시작된 여행과 생활의 이야기를 소개하는 웹진이자 콘텐츠 작업실입니다. 장소를 둘러보는 시선, 일상을 위한 아이디어, 음식과 생활의 정보를 글로 전합니다.</p><p>공개 웹진에서 글을 읽고 필요한 내용을 보관해 보세요. 콘텐츠를 직접 만들고 싶은 분은 주제와 이미지를 고르고 마일로의 도움을 받아 원고를 만들 수 있습니다.</p><h2>여행과 일상을 읽다</h2><p>공개 웹진에서 여행, 음식과 생활에 관한 이야기를 사진과 함께 만나보세요.</p><h2>마일로와 글을 만들다</h2><p>제작 작업실에서 주제와 이미지를 선택하고 마일로의 도움을 받아 글을 만들고 살펴본 뒤 발행할 수 있습니다.</p><h2>다운로드는 이렇게 이용하세요</h2><p>공개 글 상세 페이지에서 본문을 텍스트로 내려받거나 인쇄 화면의 PDF 저장 기능을 이용할 수 있습니다. PDF는 인쇄 화면에서 브라우저의 PDF 저장을 선택하는 방식입니다.</p><ol><li>웹진에서 읽고 싶은 콘텐츠를 선택합니다.</li><li>글을 읽고 텍스트 다운로드 또는 인쇄 메뉴를 선택합니다.</li><li>PDF가 필요하면 인쇄 대상에서 PDF 저장을 선택합니다.</li></ol><h2>콘텐츠와 이미지 이용 안내</h2><p>다운로드가 저작권의 이전이나 모든 용도의 이용 허락을 뜻하지는 않습니다. 콘텐츠를 공유하거나 상업적으로 사용하기 전에는 글과 이미지 각각의 권리와 이용 조건을 확인해 주세요.</p><p>AI가 작성한 내용은 오류가 있을 수 있으므로 중요한 정보는 원자료와 함께 확인하는 것을 권장합니다.</p><h2>자주 묻는 질문</h2><h3>다운나라 스토어는 어떤 서비스인가요?</h3><p>여행과 생활을 중심으로 사진과 글을 소개하는 공개 웹진이자, 마일로를 활용해 콘텐츠를 제작하고 발행할 수 있는 공간입니다.</p><h3>콘텐츠는 어떻게 다운로드하나요?</h3><p>웹진에서 원하는 글을 연 뒤 텍스트 다운로드를 선택하세요. PDF가 필요하면 인쇄 화면에서 브라우저의 PDF 저장을 선택할 수 있습니다.</p><h3>내려받은 글과 사진을 자유롭게 재배포해도 되나요?</h3><p>다운로드는 콘텐츠의 저작권이나 이용 허락을 대신하지 않습니다. 공유·상업적 이용·재배포 전에는 해당 글과 이미지의 권리 및 이용 조건을 확인해 주세요.</p><h3>마일로가 만든 글은 어떻게 활용하나요?</h3><p>마일로는 글의 구성과 초안을 돕습니다. 발행 전 내용과 이미지의 적합성, 사실관계 및 이용 권한을 확인해 주세요.</p><a href="/webzine">웹진 둘러보기</a></main>`;
   template = template.replace(/<div id="root">\s*<\/div>/, `<div id="root">${body}</div>`);
   res.status(200).type('html').send(template);
 });
@@ -491,11 +491,12 @@ app.get('/about', async (req: Request, res: Response) => {
 for (const route of ['/', '/webzine']) app.get(route, async (req: Request, res: Response) => {
   const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
   const title = req.path === '/' ? `${siteName} | 라이프스타일 비주얼 매거진` : `공식 웹진 아카이브 | ${siteName}`;
-  const description = '여행과 생활의 이야기를 이미지와 함께 전하는 라이프스타일 웹진입니다.';
+  const description = '여행과 생활 이야기를 읽고 마일로와 콘텐츠를 만들며 공개 웹진의 글을 텍스트와 PDF로 보관하는 다운나라 스토어입니다.';
   let template = await htmlTemplate(req);
   template = template.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   template = template.replace('</head>', `<meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${SITE_URL + req.path}">
-    <meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE_URL + req.path}">
+    <meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE_URL + req.path}"><meta property="og:image" content="${SITE_URL}/images/travel_jeju_coast.jpg">
+    ${req.path === '/' ? `<script type="application/ld+json">${scriptJson({"@context":"https://schema.org","@type":"WebSite",name:"다운나라 스토어",alternateName:"DOWNNARA.STORE",url:SITE_URL + "/",description})}</script>` : ''}
     <script>window.__PUBLIC_PROJECTS__=${scriptJson(projects.map(publicProject))};</script></head>`);
   const cards = projects.map(project => {
     const section = project.content.sections.find(section => section.imageId);
@@ -504,7 +505,7 @@ for (const route of ['/', '/webzine']) app.get(route, async (req: Request, res: 
       ${image ? `<img class="w-full aspect-video object-cover" src="${escapeHtml(image)}" alt="${escapeHtml(section?.alt || project.content.title)}" loading="lazy">` : ''}
       <div class="p-6"><h2 class="text-xl font-bold">${escapeHtml(project.content.title || project.title)}</h2><p class="mt-3 text-neutral-500">${escapeHtml(project.content.description)}</p></div></a></article>`;
   }).join('');
-  const body = `<main class="max-w-7xl mx-auto px-6 py-12"><nav><a href="/">${escapeHtml(siteName)}</a> · <a href="/webzine">웹진</a></nav><h1 class="text-3xl font-bold my-8">${escapeHtml(title)}</h1><p class="mb-8">${escapeHtml(description)}</p><section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards || '<p>발행된 글이 없습니다.</p>'}</section></main>`;
+  const body = `<main class="max-w-7xl mx-auto px-6 py-12"><nav><a href="/">${escapeHtml(siteName)}</a> · <a href="/webzine">웹진</a> · <a href="/about">서비스 소개</a></nav><h1 class="text-3xl font-bold my-8">${escapeHtml(title)}</h1><p class="mb-8">${escapeHtml(description)}</p><section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards || '<p>발행된 글이 없습니다.</p>'}</section></main>`;
   template = template.replace(/<div id="root">\s*<\/div>/, `<div id="root">${body}</div>`);
   res.status(200).type('html').send(template);
 });
