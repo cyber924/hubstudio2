@@ -1414,7 +1414,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
       </AnimatePresence>
 
       {/* 1-Row, 3-Zone Top Navigation Contract */}
-      <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-neutral-200/60 py-4 px-6 md:px-12 flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-neutral-200/60 py-3 px-3 sm:py-4 sm:px-6 md:px-12 flex items-center justify-between gap-1">
         {/* Zone 1: Brand Wordmark Element */}
         <div className="flex items-center gap-2">
           <button 
@@ -1461,7 +1461,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
         </nav>
 
         {/* Zone 3: Functional CTAs */}
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {currentUser ? (
             <div className="flex items-center gap-3">
               <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-neutral-600">
@@ -1483,7 +1483,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   setAuthMode('login');
                   setAuthModalOpen(true);
                 }}
-                className="px-4 py-2 text-xs font-semibold text-neutral-600 hover:text-neutral-900 transition-colors"
+                className="px-2 sm:px-4 py-2 text-xs font-semibold text-neutral-600 hover:text-neutral-900 transition-colors"
               >
                 로그인
               </button>
@@ -1492,7 +1492,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   setAuthMode('signup');
                   setAuthModalOpen(true);
                 }}
-                className="px-4 py-2 text-xs font-semibold bg-neutral-900 text-white rounded-lg hover:bg-[#B23B1E] transition-colors"
+                className="px-2 sm:px-4 py-2 text-xs font-semibold bg-neutral-900 text-white rounded-lg hover:bg-[#B23B1E] transition-colors"
               >
                 회원가입
               </button>
@@ -1531,7 +1531,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="lg:hidden fixed right-0 top-0 bottom-0 w-80 z-50 bg-[#FAF9F6] shadow-2xl p-6 flex flex-col justify-between"
+              className="lg:hidden fixed right-0 top-0 bottom-0 w-[min(320px,90vw)] overflow-y-auto z-50 bg-[#FAF9F6] shadow-2xl p-6 flex flex-col justify-between gap-6"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-neutral-100 pb-4 mb-6">
@@ -1631,7 +1631,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
       </AnimatePresence>
 
       {/* Main Content Area */}
-      <main className="flex-grow">
+      <main className="flex-grow pb-24 lg:pb-0">
         {currentView === 'about' && <AboutPage navigate={setCurrentView}/>}
         {is404Error ? (
           <div className="min-h-[70vh] flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto">
@@ -1675,7 +1675,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
               
               <div className="relative z-10 max-w-4xl mx-auto px-6 md:px-12 pb-16 text-white text-left">
                 <span className="text-xs font-mono tracking-widest uppercase text-amber-400">EDITOR'S SELECTION</span>
-                <h1 className="text-4xl md:text-5xl font-serif font-extrabold tracking-tight mt-3 mb-4 leading-tight text-wrap">
+                <h1 className="text-2xl sm:text-3xl md:text-5xl font-serif font-extrabold tracking-tight mt-3 mb-4 leading-tight text-wrap">
                   천천히 흐르는 제주, 검은 돌과 에메랄드빛 바다 사이의 속삭임
                 </h1>
                 <p className="text-neutral-200 text-sm md:text-base leading-relaxed mb-6 max-w-2xl">
@@ -2867,7 +2867,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                     <span className="text-xs font-mono text-neutral-400">{new Date(readingArticle.publishedAt).toLocaleDateString()} PUBLISHED</span>
                   </div>
 
-                  <h1 className="text-3xl md:text-5xl font-serif font-extrabold text-neutral-900 leading-tight tracking-tight mb-4">
+                  <h1 className="text-xl sm:text-2xl md:text-5xl font-serif font-extrabold text-neutral-900 leading-snug tracking-tight mb-4 break-words">
                     {readingArticle.content.title}
                   </h1>
 
@@ -3131,7 +3131,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
       </footer>
 
       {/* Mobile-First Sticky Bottom Navigation Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-t border-neutral-200/80 px-4 py-2 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.03)] pb-safe">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-t border-neutral-200/80 px-4 py-2 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.03)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <button 
           onClick={() => setCurrentView('magazine')}
           className={`flex flex-col items-center justify-center gap-1 transition-colors ${currentView === 'magazine' ? 'text-[#B23B1E]' : 'text-neutral-500 hover:text-neutral-900'}`}
