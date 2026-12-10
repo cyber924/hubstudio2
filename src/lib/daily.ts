@@ -1,5 +1,6 @@
 import {createFirestoreRest} from './firestore-rest';
-import {saveProject,publishProject} from './content-store';
+import {saveProject,publishProject,loadProject} from './content-store';
+import {dailyDecision} from './daily-state';
 const driver=createFirestoreRest();
 const key=(uid:string,name:string)=>`review_hub2_${uid}_milo_daily_${name}`;
 const data=(uid:string,name:string,text:string)=>({ownerId:uid,sourceSite:'hub2',articleId:`hub2_${uid}_milo_daily`,recordType:'reviewMessage',messageId:name,role:'assistant',kind:'report',text,createdAt:new Date().toISOString(),resultJson:'{}'});
@@ -9,10 +10,53 @@ export async function dailyStatus(){const u=driver.user(),date=new Date().toLoca
 const subjects=[['제주 바다 산책','강릉 해변 여행','경주 골목 산책','부산 바다 여행','전주 한옥 산책','춘천 호수 여행'],['지역 카페 고르는 법','시장 먹거리 여행','집에서 즐기는 홈카페','동네 베이커리 산책','계절별 집밥 아이디어','친구와 나누는 브런치'],['생활 공간 정리','여유로운 주말 습관','여행 준비 체크리스트','계절별 집안 관리','사진으로 기록하는 일상','하루를 위한 시간 관리']];
 let busy=false;
 export async function processDaily(images:any[],remote:(path:string,opts:RequestInit)=>Promise<Response>){
- if(busy||!await dailyEnabled())return;const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date()));if(hour<8)return;busy=true;
- try{const u=driver.user(),date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),n=Math.floor(Date.parse(date+'T00:00:00Z')/86400000);for(let i=0;i<3;i++){if(!await dailyEnabled())break;const name=`${date}_${i}`,id=key(u.uid,name);if(await driver.get('contentProjects',id))continue;
- try{await driver.write('contentProjects',id,data(u.uid,name,'생성 중'),undefined,true);}catch(e:any){if(e.status===409)continue;throw e;}
- try{const topic=subjects[i][n%subjects[i].length]+' — '+['초보자를 위한 실용 가이드','여유롭게 즐기는 방법','준비와 선택의 기준'][Math.floor(n/6)%3],imageList=images.slice(i*2,i*2+2).length?images.slice(i*2,i*2+2):images.slice(0,2);
- const response=await remote('/api/blog/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,keyword:topic,imageIds:imageList.map(x=>x.id),images:imageList})});const generated=await response.json();if(!response.ok||generated.error||!generated.content?.sections?.length)throw Error(generated.error?.message||'글 생성 실패');generated.id=`daily_${u.uid}_${date.replace(/-/g,'')}_${i}`;let saved=await saveProject(generated,undefined,true);saved=await publishProject(saved);const current=await driver.get('contentProjects',id);await driver.write('contentProjects',id,data(u.uid,name,'발행 완료 · '+saved.title),current?._updateTime);window.dispatchEvent(new Event('hub2-daily-update'));
- }catch(e){const current=await driver.get('contentProjects',id);await driver.write('contentProjects',id,data(u.uid,name,'확인 필요 · '+(e instanceof Error?e.message:'생성 실패')),current?._updateTime);window.dispatchEvent(new Event('hub2-daily-update'));}}
- }finally{busy=false;}}
+ if(busy||!await dailyEnabled())return;
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date()));
+ if(hour<8)return;
+ busy=true;
+ try{
+  const u=driver.user(),date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),n=Math.floor(Date.parse(date+'T00:00:00Z')/86400000);
+  for(let i=0;i<3;i++){
+   if(!await dailyEnabled())break;
+   const name=`${date}_${i}`,id=key(u.uid,name),projectId=`daily_${u.uid}_${date.replace(/-/g,'')}_${i}`;
+   const previous=await driver.get('contentProjects',id);
+   if(dailyDecision(previous,Date.now())!=='claim')continue;
+   // Claim with the Firestore update-time precondition so separate tabs cannot run the same slot.
+   try{
+    await driver.write('contentProjects',id,data(u.uid,name,'생성 중'),previous?._updateTime,!previous);
+   }catch(e:any){if(e.status===409||e.status===412)continue;throw e;}
+   try{
+    const published=await driver.get('publishedContents',projectId);
+    if(published?.ownerId===u.uid && published.status==='published' && published.visibility==='public'){
+     const current=await driver.get('contentProjects',id);
+     await driver.write('contentProjects',id,data(u.uid,name,'발행 완료 · '+(published.title||'')),current?._updateTime);
+     window.dispatchEvent(new Event('hub2-daily-update'));
+     continue;
+    }
+    // A previous run may have saved a draft before it was interrupted.
+    const draft=await driver.get('contentProjects',projectId);
+    let saved:any;
+    if(draft){
+     const existing=await loadProject(projectId);
+     saved=await publishProject(existing);
+    }else{
+     const topic=subjects[i][n%subjects[i].length]+' — '+['초보자를 위한 실용 가이드','여유롭게 즐기는 방법','준비와 선택의 기준'][Math.floor(n/6)%3];
+     const imageList=images.slice(i*2,i*2+2).length?images.slice(i*2,i*2+2):images.slice(0,2);
+     const response=await remote('/api/blog/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,keyword:topic,imageIds:imageList.map(x=>x.id),images:imageList})});
+     const generated=await response.json();
+     if(!response.ok||generated.error||!generated.content?.sections?.length)throw Error(generated.error?.message||'글 생성 실패');
+     generated.id=projectId;
+     saved=await saveProject(generated,undefined,true);
+     saved=await publishProject(saved);
+    }
+    const current=await driver.get('contentProjects',id);
+    await driver.write('contentProjects',id,data(u.uid,name,'발행 완료 · '+saved.title),current?._updateTime);
+    window.dispatchEvent(new Event('hub2-daily-update'));
+   }catch(e){
+    const current=await driver.get('contentProjects',id);
+    await driver.write('contentProjects',id,data(u.uid,name,'확인 필요 · '+(e instanceof Error?e.message:'생성 실패')),current?._updateTime);
+    window.dispatchEvent(new Event('hub2-daily-update'));
+   }
+  }
+ }finally{busy=false;}
+}
