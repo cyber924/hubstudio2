@@ -52,6 +52,21 @@ function exchange(url: string, options: RequestInit = {}): Promise<Response> {
 const base = 'http://localhost';
 const request = (path: string, options?: RequestInit) => exchange(`${base}/api/index?__route=${encodeURIComponent(path)}`, options);
 
+test('daily scheduler requires its secret and a configured owner', async () => {
+  const previousSecret = process.env.CRON_SECRET;
+  const previousOwner = process.env.DAILY_OWNER_UID;
+  try {
+    process.env.CRON_SECRET = 'test-only-secret';
+    delete process.env.DAILY_OWNER_UID;
+    assert.equal((await request('/api/cron/daily')).status, 401);
+    assert.equal((await request('/api/cron/daily', { headers: { Authorization: 'Bearer incorrect' } })).status, 401);
+    assert.equal((await request('/api/cron/daily', { headers: { Authorization: 'Bearer test-only-secret' } })).status, 503);
+  } finally {
+    if (previousSecret === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = previousSecret;
+    if (previousOwner === undefined) delete process.env.DAILY_OWNER_UID; else process.env.DAILY_OWNER_UID = previousOwner;
+  }
+});
+
 test('rewrite preserves query and public API returns all six distinct projects as JSON', async () => {
   const response = await exchange(`${base}/api/index?__route=/api/projects&status=published`);
   assert.equal(response.status, 200);

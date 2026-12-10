@@ -8,6 +8,7 @@ import { escapeHtml, scriptJson, stripMetadata, articleBody } from './server/seo
 import { db, HubImage, BlogProject, BlogContent, AgentJob, ChatMessage, AgentThread, ReviewResult, BlogSection, isPublished } from './server/db.js';
 import { recommendPlan, generateBlog, reviewBlog, rewriteBlog, interpretAgentRequest } from './server/gemini.js';
 import { isGeminiError } from './server/gemini-errors.js';
+import { publishDaily } from './server/daily.js';
 
 dotenv.config();
 
@@ -31,6 +32,7 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 function getVerifiedUser(req: Request) { return (req as any).verifiedUser; }
 
 app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
+  if (req.method === 'GET' && req.path === '/cron/daily') return next();
   const publicRead = req.method === 'GET' && (
     req.path === '/config-status' || req.path === '/health' ||
     req.path.startsWith('/images') || req.path.startsWith('/blog/public') ||
@@ -46,6 +48,20 @@ app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
   } catch (error: any) {
     const status = error.status === 503 ? 503 : 401;
     res.status(status).json({ error: { code: status === 503 ? 'CONFIGURATION_REQUIRED' : 'UNAUTHENTICATED', message: status === 503 ? error.message : '로그인이 만료되었거나 유효하지 않습니다.' } });
+  }
+});
+
+app.get('/api/cron/daily', async (req: Request, res: Response) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: 'Unauthorized' });
+  const ownerId = process.env.DAILY_OWNER_UID;
+  if (!ownerId) return res.status(503).json({ error: 'DAILY_OWNER_UID is not configured' });
+  try {
+    const results = await publishDaily(ownerId);
+    res.status(results.some(result => result.status === 'rejected') ? 500 : 200).json({ results });
+  } catch (error) {
+    console.error('Daily publication failed', error);
+    res.status(500).json({ error: 'Daily publication failed' });
   }
 });
 
