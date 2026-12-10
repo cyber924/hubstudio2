@@ -1,0 +1,21 @@
+{
+  "protocol": "pound-observe-v1",
+  "revision": "1",
+  "name": "다운나라스토어",
+  "projectId": "studio-9240700230-1dd9a",
+  "firebaseConfig": {
+    "apiKey": "AIzaSyDEpFAsf1fI65xXklKYsukAWFYw5bzaHyc",
+    "authDomain": "studio-9240700230-1dd9a.firebaseapp.com",
+    "projectId": "studio-9240700230-1dd9a",
+    "storageBucket": "studio-9240700230-1dd9a.appspot.com"
+  },
+  "loginPath": "/",
+  "collections": [
+    {
+      "path": "publishedContents",
+      "type": "다운나라 공개 콘텐츠",
+      "ownerFields": [],
+      "publicSite": "hub2"
+    }
+  ]
+}
