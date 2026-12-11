@@ -7,7 +7,7 @@ export default function MiloAdSlot({ slot, children }: { slot: string; children:
     const controller = new AbortController();
     fetch("https://miload-ai.vercel.app/api/ad?slot=" + encodeURIComponent(slot), { signal: controller.signal })
       .then(r => r.ok && r.status !== 204 ? r.json() : null)
-      .then(data => { if (!data || typeof data.image !== "string" || !/^data:image\\/jpeg;base64,/.test(data.image)) return;
+      .then(data => { if (!data || typeof data.image !== "string" || !data.image.startsWith("data:image/jpeg;base64,")) return;
         try { const u = new URL(data.link); if (u.protocol !== "https:" && u.protocol !== "http:") return; setAd(data); } catch { /* retain existing ad */ } })
       .catch(() => {});
     return () => controller.abort();
