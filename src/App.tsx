@@ -1,3 +1,4 @@
+import MiloAdSlot from "./MiloAdSlot";
 import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
 import {ReadableText,plainText} from './ReadableText';
 import AboutPage from './AboutPage';
@@ -2964,7 +2965,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
               {/* Right Column: Sticky Sidebar containing the 1:1 Square Premium Lifestyle Ad */}
               <div className="lg:col-span-1 space-y-6">
-                <div className="sticky top-24 bg-white border border-neutral-200/60 rounded-3xl p-6 shadow-sm text-left">
+                <MiloAdSlot slot="downnara-detail"><div className="sticky top-24 bg-white border border-neutral-200/60 rounded-3xl p-6 shadow-sm text-left">
                   <span className="text-[10px] font-mono tracking-widest text-neutral-400 uppercase font-black block mb-3">SPONSORED CONTENTS</span>
                   
                   {/* 1:1 Square Ad Card */}
@@ -2996,7 +2997,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       상세 스토어 혜택가 &rarr;
                     </a>
                   </div>
-                </div>
+                </div></MiloAdSlot>
 
                 <div className="bg-amber-50/50 border border-amber-200/60 rounded-3xl p-6 text-left">
                   <span className="text-[10px] font-mono tracking-widest text-amber-700 uppercase font-black block mb-3">LIFESTYLE RECOMMENDED</span>
