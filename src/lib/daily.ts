@@ -10,14 +10,17 @@ export async function dailyStatus(){const u=driver.user(),date=new Date().toLoca
 const subjects=[['제주 바다 산책','강릉 해변 여행','경주 골목 산책','부산 바다 여행','전주 한옥 산책','춘천 호수 여행'],['지역 카페 고르는 법','시장 먹거리 여행','집에서 즐기는 홈카페','동네 베이커리 산책','계절별 집밥 아이디어','친구와 나누는 브런치'],['생활 공간 정리','여유로운 주말 습관','여행 준비 체크리스트','계절별 집안 관리','사진으로 기록하는 일상','하루를 위한 시간 관리']];
 let busy=false;
 export async function processDaily(images:any[],remote:(path:string,opts:RequestInit)=>Promise<Response>){
- if(busy||!await dailyEnabled())return;
- const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date()));
- if(hour<8)return;
+ if(busy)return;
  busy=true;
  try{
+  if(!await dailyEnabled())return;
+  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(new Date()));
+  if(hour<8)return;
   const u=driver.user(),date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),n=Math.floor(Date.parse(date+'T00:00:00Z')/86400000);
+  const errors:string[]=[];
   for(let i=0;i<3;i++){
    if(!await dailyEnabled())break;
+   try{
    const name=`${date}_${i}`,id=key(u.uid,name),projectId=`daily_${u.uid}_${date.replace(/-/g,'')}_${i}`;
    const previous=await driver.get('contentProjects',id);
    if(dailyDecision(previous,Date.now())!=='claim')continue;
@@ -57,6 +60,11 @@ export async function processDaily(images:any[],remote:(path:string,opts:Request
     await driver.write('contentProjects',id,data(u.uid,name,'확인 필요 · '+(e instanceof Error?e.message:'생성 실패')),current?._updateTime);
     window.dispatchEvent(new Event('hub2-daily-update'));
    }
+   }catch(e){
+    errors.push(`${['여행','맛집','생활'][i]}: ${e instanceof Error?e.message:'처리 실패'}`);
+    window.dispatchEvent(new Event('hub2-daily-update'));
+   }
   }
+  if(errors.length)throw new Error(errors.join(' · '));
  }finally{busy=false;}
 }
