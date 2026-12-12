@@ -31,6 +31,10 @@
       "dest": "/api/index?__route=/blog"
     },
     {
+      "src": "/blog/([^/]+)/([^/]+)",
+      "dest": "/api/index?__route=/blog/$1/$2"
+    },
+    {
       "src": "/blog/([^/]+)",
       "dest": "/api/index?__route=/blog/$1"
     },

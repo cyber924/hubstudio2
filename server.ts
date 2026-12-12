@@ -477,6 +477,13 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
   res.set('Cache-Control', 'no-store').type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.join('')}</urlset>`);
 });
 
+// Resolve legacy category URLs only when the current public article exists.
+app.get('/blog/:category/:id', async (req: Request, res: Response) => {
+  const project = await db.getProjectById(req.params.id);
+  if (project && project.siteId === siteId && isPublished(project)) return res.redirect(308, SITE_URL + articlePath(project));
+  return getPopulatedHtml(req, res, 404, null);
+});
+
 app.get('/blog/:id', async (req: Request, res: Response) => {
   const project = await db.getProjectById(req.params.id);
   return getPopulatedHtml(req, res, project && project.siteId === siteId && isPublished(project) ? 200 : 404, project && project.siteId === siteId && isPublished(project) ? project : null);
