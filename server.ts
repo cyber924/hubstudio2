@@ -431,7 +431,7 @@ function imageUrl(id: string) {
 async function getPopulatedHtml(req: Request, res: Response, statusCode: number, project: BlogProject | null) {
   let template = await htmlTemplate(req);
   if (statusCode === 404 || !project) {
-    template = template.replace(/<title>.*?<\/title>/i, '<title>글을 찾을 수 없습니다 | 허브스튜디오2</title>');
+    template = template.replace(/<title>.*?<\/title>/i, '<title>글을 찾을 수 없습니다 | 다운나라 스토어</title>');
     template = template.replace('</head>', '<meta name="robots" content="noindex,follow"><script>window.__SEO_404__=true;</script></head>');
     template = template.replace(/<div id="root">\s*<\/div>/, '<div id="root"><h1>글을 찾을 수 없습니다</h1><a href="/webzine">웹진 목록</a></div>');
     return res.status(404).type('html').send(template);
