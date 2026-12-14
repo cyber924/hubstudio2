@@ -232,8 +232,10 @@ export default function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [agentInput, setAgentInput] = useState('');
-  const [dailyOn,setDailyOn]=useState(false);
-  const [dailyRows,setDailyRows]=useState<string[]>([]);
+  const [dailyOn,setDailyOn]=useState(true);
+  const [dailyReady,setDailyReady]=useState(false);
+  const [dailySaving,setDailySaving]=useState(false);
+  const [dailyRows,setDailyRows]=useState<string[]>(['대기','대기','대기']);
   const [dailyError,setDailyError]=useState('');
   const [activeJob, setActiveJob] = useState<AgentJob | null>(null);
   const [voiceRecording, setVoiceRecording] = useState(false);
@@ -1151,8 +1153,41 @@ export default function App() {
     }
   };
 
-  useEffect(()=>{if(!currentUser)return;let live=true;const refresh=async()=>{try{const [on,rows]=await Promise.all([dailyEnabled(),dailyStatus()]);if(live){setDailyOn(on);setDailyRows(rows)}}catch(e){if(live)setDailyError(e instanceof Error?e.message:'매일 발행 상태 조회 실패')}};const run=()=>{if(document.visibilityState==='hidden')return;processDaily(images,remoteWithAuth).then(refresh).catch(e=>{if(live)setDailyError(e instanceof Error?e.message:'매일 발행 실패')})};refresh();if(images.length)run();const timer=setInterval(run,60000);window.addEventListener('focus',run);window.addEventListener('hub2-daily-update',refresh);return()=>{live=false;clearInterval(timer);window.removeEventListener('focus',run);window.removeEventListener('hub2-daily-update',refresh)}},[currentUser?.uid,images.length]);
-  const toggleDaily=async()=>{try{setDailyError('');await setDailyEnabled(!dailyOn);setDailyOn(!dailyOn);if(!dailyOn)await processDaily(images,remoteWithAuth);setDailyRows(await dailyStatus());}catch(e){setDailyError(e instanceof Error?e.message:'설정 실패')}};
+  useEffect(()=>{
+    setDailyReady(false);
+    if(currentUser?.email?.toLowerCase()!=='cyber924@naver.com')return;
+    let live=true, running=false, refreshSequence=0;
+    const refresh=async()=>{
+      const sequence=++refreshSequence;
+      try{
+        const [on,rows]=await Promise.all([dailyEnabled(),dailyStatus()]);
+        if(live&&sequence===refreshSequence){setDailyOn(on);setDailyRows(rows);setDailyReady(true);}
+      }catch(e){if(live&&sequence===refreshSequence)setDailyError(e instanceof Error?e.message:'매일 발행 상태 조회 실패');}
+    };
+    const run=async()=>{
+      if(!live||running||!images.length)return;
+      running=true;
+      try{
+        const changed=await processDaily(images,remoteWithAuth);
+        if(live&&changed){setDailyError('');await refresh();await loadPublicArticles();await loadProjects();}
+      }catch(e){if(live){setDailyError(e instanceof Error?e.message:'매일 발행 실패');await refresh();}}
+      finally{running=false;}
+    };
+    void refresh();void run();
+    const timer=setInterval(run,60000);
+    const onUpdate=()=>{void refresh();};
+    window.addEventListener('focus',run);window.addEventListener('hub2-daily-update',onUpdate);
+    return()=>{live=false;clearInterval(timer);window.removeEventListener('focus',run);window.removeEventListener('hub2-daily-update',onUpdate);};
+  },[currentUser?.uid,images.length]);
+  const toggleDaily=async()=>{
+    if(!dailyReady||dailySaving)return;
+    setDailySaving(true);
+    try{
+      setDailyError('');const enabled=!dailyOn;await setDailyEnabled(enabled);setDailyOn(enabled);
+      if(enabled)window.dispatchEvent(new Event('focus'));
+    }catch(e){setDailyError(e instanceof Error?e.message:'설정 실패');}
+    finally{setDailySaving(false);}
+  };
 
   // VOICE COMMAND RECOGNITION (HTML5 Web Speech API integration)
   const handleToggleVoice = () => {
@@ -2363,7 +2398,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
         )}
 
         {/* VIEW 3: AGENT CO-PILOT */}
-        {currentView === 'agent' && currentUser && <div className="max-w-7xl mx-auto px-6 pt-6"><div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm"><div className="flex flex-wrap justify-between gap-3"><div><strong>마일로 에이전트 매일 발행</strong><p className="mt-1 text-xs text-neutral-600">매일 오전 8시 · 여행, 맛집, 생활 콘텐츠 각 1건</p></div><button onClick={toggleDaily} className="rounded-lg bg-[#213a30] px-4 py-2 text-xs font-semibold text-white">매일 발행 {dailyOn?'끄기':'켜기'}</button></div><p className="mt-2 text-xs text-neutral-500">로그인 후 방문하거나 사이트를 열어둔 동안 오전 8시가 지난 미발행 글을 생성합니다. 실패하거나 중단된 글은 잠시 후 다시 확인하며, 이미 발행된 글은 중복 발행하지 않습니다.</p><div className="mt-2 flex flex-wrap gap-2">{dailyRows.map((x,i)=><span key={i} className="rounded-full bg-white px-3 py-1 text-xs">{['여행','맛집','생활'][i]} · {x}</span>)}</div>{dailyError&&<p className="mt-2 text-xs text-red-700" role="alert">{dailyError}</p>}</div></div>}
+        {currentView === 'agent' && currentUser?.email?.toLowerCase()==='cyber924@naver.com' && <div className="max-w-7xl mx-auto px-6 pt-6"><div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm"><div className="flex flex-wrap justify-between gap-3"><div><strong>마일로 에이전트 매일 발행</strong><p className="mt-1 text-xs text-neutral-600">매일 오전 8시 · 여행, 맛집, 생활 콘텐츠 각 1건</p></div><button onClick={toggleDaily} disabled={!dailyReady||dailySaving} className="rounded-lg bg-[#213a30] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{!dailyReady?'설정 확인 중':dailySaving?'저장 중':dailyOn?'매일 발행 끄기':'매일 발행 켜기'}</button></div><p className="mt-2 text-xs text-neutral-500">기본 활성화 · 관리자 로그인 후 오전 8시가 지나면 여행 → 맛집 → 생활 순서로 미발행 글 3건을 자동 처리합니다. 실패한 글은 다시 확인하며 이미 발행된 글은 중복 발행하지 않습니다.</p><div className="mt-2 flex flex-wrap gap-2">{dailyRows.map((x,i)=><span key={i} className="rounded-full bg-white px-3 py-1 text-xs">{['여행','맛집','생활'][i]} · {x}</span>)}</div>{dailyError&&<p className="mt-2 text-xs text-red-700" role="alert">{dailyError}</p>}</div></div>}
         {currentView === 'agent' && (
           <div className="max-w-7xl mx-auto px-6 py-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-[calc(100vh-140px)]">
