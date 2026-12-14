@@ -167,6 +167,14 @@ interface AgentThread {
   createdAt: string;
 }
 
+const publicArticleImage = (id: string) => `/api/images/${encodeURIComponent(id)}/public?v=2`;
+
+function ArticleImage({id, alt, className, loading='lazy'}: {id: string; alt: string; className: string; loading?: 'lazy'|'eager'}) {
+  const [failedId,setFailedId]=useState<string|null>(null);
+  if(!id||failedId===id)return <div role="img" aria-label={alt||'이미지 준비 중'} className={className+' bg-neutral-100 flex items-center justify-center text-xs text-neutral-400'}>이미지를 불러올 수 없습니다.</div>;
+  return <img src={publicArticleImage(id)} alt={alt} className={className} loading={loading} onError={()=>setFailedId(id)} />;
+}
+
 function BrandMark() {
   return <span className="inline-flex items-center gap-2.5 whitespace-nowrap" aria-label="다운나라스토어">
     <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#a83c25] text-white shadow-sm">
@@ -390,11 +398,14 @@ export default function App() {
   // Setup / Load initial data (triggered on mount or user changes)
   useEffect(() => {
     fetchConfig();
-    loadImages();
     loadPublicArticles();
     loadProjects();
     loadThreads();
   }, [currentUser]);
+
+  // Public article readers resolve images individually; the gallery is needed only for creation and admin publishing.
+  const needsGallery=currentView==='magazine'||currentView==='studio'||currentView==='agent'||currentUser?.email?.toLowerCase()==='cyber924@naver.com';
+  useEffect(()=>{if(needsGallery&&!images.length)void loadImages();},[needsGallery,currentUser?.uid]);
 
   // Load published webzine articles list
   const loadPublishedWebzineArticles = async () => {
@@ -606,7 +617,8 @@ export default function App() {
         if (data) {
           // Map firestore document data to HubImage structure
           const id = data.id || docSnap.id;
-          const dataUrl = data.dataUrl || data.thumbnailUrl || data.publicUrl || "/images/travel_jeju_coast.jpg";
+          const dataUrl = data.dataUrl || data.thumbnailUrl || data.publicUrl;
+          if (!dataUrl) return;
           
           let category = data.category;
           if (!category) {
@@ -1254,7 +1266,7 @@ export default function App() {
     if (!readingArticle?.content) return;
     const w=window.open('','_blank'); if(!w){showToast('인쇄 창이 차단되었습니다. 팝업을 허용해주세요.','error');return;}
     const d=w.document,c=readingArticle.content; d.title=c.title||readingArticle.title||'다운나라 스토어'; const style=d.createElement('style');style.textContent='body{font-family:system-ui,sans-serif;line-height:1.8;color:#222;max-width:760px;margin:40px auto;padding:0 24px}h1{font-size:26px}h2{margin-top:32px;font-size:19px}p{white-space:pre-wrap}img{max-width:100%;max-height:400px;object-fit:contain}figure{margin:24px 0}figcaption{font-size:12px;color:#666}@media print{body{margin:0}button{display:none}}';d.head.appendChild(style);
-    const add=(tag:string,value:any,parent:HTMLElement=d.body)=>{if(!value)return;const el=d.createElement(tag);el.textContent=plainText(value);parent.appendChild(el);};add('h1',c.title||readingArticle.title);add('p',c.description);add('p',c.intro);for(const section of c.sections||[]){add('h2',section.heading);const image=section.imageId&&getImgById(section.imageId);if(image?.thumbnailUrl && /^(https?:|\/)/.test(image.thumbnailUrl)){const figure=d.createElement('figure'),img=d.createElement('img');img.src=image.thumbnailUrl;img.alt=section.alt||section.heading||'';figure.appendChild(img);add('figcaption',section.caption,figure);d.body.appendChild(figure)}add('p',section.body);}add('p',c.closing);for(const f of c.faq||[]){add('h2',f.question);add('p',f.answer);}const button=d.createElement('button');button.textContent='인쇄 / PDF로 저장';button.onclick=()=>w.print();d.body.prepend(button);w.focus();
+    const add=(tag:string,value:any,parent:HTMLElement=d.body)=>{if(!value)return;const el=d.createElement(tag);el.textContent=plainText(value);parent.appendChild(el);};add('h1',c.title||readingArticle.title);add('p',c.description);add('p',c.intro);for(const section of c.sections||[]){add('h2',section.heading);const image=section.imageId&&publicArticleImage(section.imageId);if(image){const figure=d.createElement('figure'),img=d.createElement('img');img.src=new URL(image,window.location.origin).href;img.alt=section.alt||section.heading||'';figure.appendChild(img);add('figcaption',section.caption,figure);d.body.appendChild(figure)}add('p',section.body);}add('p',c.closing);for(const f of c.faq||[]){add('h2',f.question);add('p',f.answer);}const button=d.createElement('button');button.textContent='인쇄 / PDF로 저장';button.onclick=()=>w.print();d.body.prepend(button);w.focus();
   };
   const handleCopyRawText = () => {
     if (!readingArticle) return;
@@ -1282,7 +1294,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
   ${content.sections.map(s => `
   <section>
     <h2>${s.heading}</h2>
-    ${s.imageId ? `<img src="${window.location.origin}/api/images/${s.imageId}/public" alt="${s.alt || ''}">` : ''}
+    ${s.imageId ? `<img src="${window.location.origin}${publicArticleImage(s.imageId)}" alt="${s.alt || ''}">` : ''}
     <p>${s.body}</p>
   </section>`).join('')}
   <div class="closing">${content.closing}</div>
@@ -1846,11 +1858,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       >
                         {art.content.sections.find((s: any) => s.imageId) && (
                           <div className="aspect-[16/10] bg-neutral-100">
-                            <img 
-                              src={getImgById(art.content.sections.find((s: any) => s.imageId).imageId)?.thumbnailUrl || '/images/travel_jeju_coast.jpg'} 
-                              alt="article banner" 
-                              className="w-full h-full object-cover"
-                            />
+                            <ArticleImage id={art.content.sections.find((s: any) => s.imageId).imageId} alt={art.title||'기사 대표 이미지'} className="w-full h-full object-cover" />
                           </div>
                         )}
                         <div className="p-6 flex-grow flex flex-col justify-between">
@@ -2308,7 +2316,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                               {sec.imageId && (
                                 <div className="my-5 rounded-xl overflow-hidden bg-neutral-100 max-w-lg">
                                   <img 
-                                    src={imgObj?.thumbnailUrl || '/images/travel_jeju_coast.jpg'} 
+                                    src={imgObj?.thumbnailUrl || publicArticleImage(sec.imageId)} 
                                     alt={sec.alt || 'section image'} 
                                     className="w-full h-64 object-cover"
                                   />
@@ -2728,8 +2736,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   {publishedWebzineArticles.map(proj => {
                     // Try to find the first image in sections for cover
                     const firstSectionWithImg = proj.content.sections.find((s: any) => s.imageId);
-                    const coverImgObj = (firstSectionWithImg && firstSectionWithImg.imageId) ? getImgById(firstSectionWithImg.imageId) : null;
-                    const coverUrl = coverImgObj?.thumbnailUrl || '/images/travel_jeju_coast.jpg';
+                    const coverId = firstSectionWithImg?.imageId || '';
 
                     return (
                       <div 
@@ -2738,7 +2745,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       >
                         {/* Article Representative Image cover */}
                         <div className="h-48 overflow-hidden bg-neutral-100 relative group">
-                          <img src={coverUrl} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                          <ArticleImage id={coverId} alt={proj.title||"기사 대표 이미지"} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                           <div className="absolute top-3 left-3 bg-neutral-900/80 backdrop-blur-sm text-[10px] font-mono tracking-widest text-[#FAF9F6] px-2.5 py-1 rounded-md uppercase font-bold">
                             OFFICIAL JOURNAL
                           </div>
@@ -2942,7 +2949,6 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
                   <div className="space-y-12">
                     {readingArticle.content.sections.map((s: any) => {
-                      const imgObj = s.imageId ? getImgById(s.imageId) : null;
                       return (
                         <div key={s.id} className="space-y-4">
                           <h3 className="text-xl md:text-2xl font-serif font-bold text-neutral-900 mt-8 mb-2">
@@ -2951,11 +2957,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                           
                           {s.imageId && (
                             <div className="my-6 rounded-2xl overflow-hidden max-w-3xl bg-neutral-100">
-                              <img 
-                                src={imgObj?.thumbnailUrl || '/images/travel_jeju_coast.jpg'} 
-                                alt={s.alt || s.heading} 
-                                className="w-full h-80 object-cover"
-                              />
+                              <ArticleImage id={s.imageId} alt={s.alt || s.heading} className="w-full h-80 object-cover" />
                               {s.caption && (
                                 <div className="p-3 bg-neutral-50 border-t border-neutral-100 text-center text-xs font-serif text-neutral-500">
                                   {plainText(s.caption)}
