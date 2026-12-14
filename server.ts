@@ -18,7 +18,7 @@ const siteName = '다운나라 스토어';
 
 // Keep the public web address and its sitemap on one canonical host.
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if ((req.headers.host || '').toLowerCase() === 'www.downnara.store') {
+  if (['GET', 'HEAD'].includes(req.method) && ['www.downnara.store', 'hubstudio2.vercel.app'].includes((req.headers.host || '').toLowerCase()) && !req.path.startsWith('/api/')) {
     return res.redirect(308, `https://downnara.store${req.url}`);
   }
   next();
@@ -506,7 +506,7 @@ app.get('/about', async (req: Request, res: Response) => {
 for (const route of ['/', '/webzine']) app.get(route, async (req: Request, res: Response) => {
   const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
   const title = req.path === '/' ? `${siteName} | 라이프스타일 비주얼 매거진` : `공식 웹진 아카이브 | ${siteName}`;
-  const description = '여행과 생활 이야기를 읽고 마일로와 콘텐츠를 만들며 공개 웹진의 글을 텍스트와 PDF로 보관하는 다운나라 스토어입니다.';
+  const description = req.path === '/' ? '여행과 생활 이야기를 읽고 마일로와 콘텐츠를 만들며 공개 웹진의 글을 텍스트와 PDF로 보관하는 다운나라 스토어입니다.' : '다운나라 스토어에서 발행한 여행, 음식, 생활 콘텐츠를 모아 보는 공식 웹진 아카이브입니다.';
   let template = await htmlTemplate(req);
   template = template.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   template = template.replace('</head>', `<meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${SITE_URL + req.path}">
