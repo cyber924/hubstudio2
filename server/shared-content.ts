@@ -71,7 +71,7 @@ export async function sharedPublicImage(id: string) {
   const asImage = (doc: any) => {
     const f = Object.fromEntries(Object.entries(doc.fields || {}).map(([k,v]) => [k, decodeValue(v)]));
     if (f.visibility !== 'public') return null;
-    const src = [f.dataUrl, f.thumbnailUrl, f.publicUrl].find(v => typeof v === 'string' && /^(data:image\\/|https:\\/\\/|\\/images\\/)/.test(v));
+    const src = [f.dataUrl, f.thumbnailUrl, f.publicUrl].find(v => typeof v === 'string' && (v.startsWith('data:image/') || v.startsWith('https://') || v.startsWith('/images/')));
     if (typeof src !== 'string') return null;
     return { id, title: f.title || '', visibility: 'public' as const, thumbnailUrl: src, mimeType: f.mimeType || 'image/webp' };
   };
