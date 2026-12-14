@@ -67,16 +67,25 @@ export async function verifyIdentity(token: string) {
   return { uid: user.localId, email: user.email, name: user.displayName };
 }
 export async function sharedPublicImage(id: string) {
+  if (!id || id.length > 512 || id.includes('/')) return null;
+  const asImage = (doc: any) => {
+    const f = Object.fromEntries(Object.entries(doc.fields || {}).map(([k,v]) => [k, decodeValue(v)]));
+    if (f.visibility !== 'public') return null;
+    const src = [f.dataUrl, f.thumbnailUrl, f.publicUrl].find(v => typeof v === 'string' && /^(data:image\\/|https:\\/\\/|\\/images\\/)/.test(v));
+    if (typeof src !== 'string') return null;
+    return { id, title: f.title || '', visibility: 'public' as const, thumbnailUrl: src, mimeType: f.mimeType || 'image/webp' };
+  };
+  // Resolve the exact live document before looking up a legacy stored image ID.
   const url = endpoint.replace(':runQuery', `/images/${encodeURIComponent(id)}`);
   const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (response.status === 404 || response.status === 403) return null;
-  if (!response.ok) throw Object.assign(new Error('이미지 허브 이미지 조회 실패'), { status: 503 });
-  const doc = await response.json() as any;
-  const f = Object.fromEntries(Object.entries(doc.fields || {}).map(([k,v]) => [k, decodeValue(v)]));
-  if (f.visibility !== 'public') return null;
-  const src = f.dataUrl || f.thumbnailUrl || f.publicUrl;
-  if (typeof src !== 'string' || !/^(data:image\/|https:\/\/)/.test(src)) return null;
-  return { id, title: f.title || '', visibility: 'public' as const, thumbnailUrl: src, mimeType: f.mimeType || 'image/webp' };
+  if (response.ok) return asImage(await response.json());
+  if (response.status !== 404 && response.status !== 403) throw Object.assign(new Error('이미지 허브 이미지 조회 실패'), { status: 503 });
+  const lookup = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'images' }], where: { compositeFilter: { op: 'AND', filters: [{fieldFilter:{field:{fieldPath:'visibility'},op:'EQUAL',value:{stringValue:'public'}}},{fieldFilter:{field:{fieldPath:'id'},op:'EQUAL',value:{stringValue:id}}}] } }, limit: 2 } }), signal: AbortSignal.timeout(20000) });
+  if (lookup.status === 403) return null;
+  if (!lookup.ok) throw Object.assign(new Error('이미지 허브 이미지 조회 실패'), { status: 503 });
+  const rows = await lookup.json() as any[];
+  const docs = rows.filter(r => r.document).map(r => r.document);
+  return docs.length === 1 ? asImage(docs[0]) : null;
 }
 
 export function invalidateSharedPublicProjects() { cached = undefined; }
