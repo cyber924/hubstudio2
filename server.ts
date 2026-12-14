@@ -112,7 +112,7 @@ app.get('/api/images', async (req: Request, res: Response) => {
 
 // 3. API - Get Image Detail
 app.get('/api/images/:id', async (req: Request, res: Response) => {
-  const img = db.getImageById(req.params.id) || await sharedPublicImage(req.params.id);
+  const img = await sharedPublicImage(req.params.id);
   if (!img || img.visibility !== 'public') {
     return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Image not found' } });
   }
@@ -121,7 +121,7 @@ app.get('/api/images/:id', async (req: Request, res: Response) => {
 
 // 4. API - Public Image HTTP Response
 app.get('/api/images/:id/public', async (req: Request, res: Response) => {
-  const img = db.getImageById(req.params.id) || await sharedPublicImage(req.params.id);
+  const img = await sharedPublicImage(req.params.id);
   if (!img || img.visibility !== 'public') {
     return res.status(404).end();
   }
@@ -131,16 +131,14 @@ app.get('/api/images/:id/public', async (req: Request, res: Response) => {
     if (!match) return res.status(404).end();
     return res.type(match[1]).set('Cache-Control', 'public, max-age=3600').send(Buffer.from(match[2], 'base64'));
   }
-  // Since we serve seed images locally, we resolve the path
-  const localImgPath = path.resolve(path.join('./public', img.thumbnailUrl));
-  if (fs.existsSync(localImgPath)) {
-    res.setHeader('Content-Type', img.mimeType || 'image/jpeg');
-    res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 1 day
-    return res.sendFile(localImgPath);
+  if (img.thumbnailUrl.startsWith('/images/')) {
+    const root = path.resolve('./public/images');
+    const localImgPath = path.resolve('./public', '.' + img.thumbnailUrl);
+    if (!localImgPath.startsWith(root + path.sep) || !fs.existsSync(localImgPath)) return res.status(404).end();
+    return res.set('Cache-Control', 'public, max-age=3600').sendFile(localImgPath);
   }
-
-  // If URL-based external:
-  res.redirect(img.thumbnailUrl);
+  if (/^https:\/\//i.test(img.thumbnailUrl)) return res.redirect(302, img.thumbnailUrl);
+  return res.status(404).end();
 });
 
 // 5. API - Recommended Plan
@@ -405,7 +403,7 @@ app.post('/api/agent/interpret', async (req: Request, res: Response) => {
   }
 });
 
-const SITE_URL = (process.env.SITE_URL || process.env.APP_URL || 'https://hubstudio2.vercel.app').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || process.env.APP_URL || 'https://downnara.store').replace(/\/$/, '');
 const publicProject = (p: BlogProject) => ({
   id: p.id, siteId: p.siteId, title: p.title, status: p.status,
   content: p.content, createdAt: p.createdAt, updatedAt: p.updatedAt,
@@ -420,12 +418,7 @@ async function htmlTemplate(req: Request) {
 }
 
 function imageUrl(id: string) {
-  const image = db.getImageById(id);
-  if (!image) return `${SITE_URL}/api/images/${encodeURIComponent(id)}/public`;
-  const url = image.publicUrl || image.thumbnailUrl;
-  if (url?.startsWith('data:image/')) return `${SITE_URL}/api/images/${encodeURIComponent(id)}/public`;
-  if (!url || (!url.startsWith('/') && !/^https?:\/\//i.test(url))) return undefined;
-  return url.startsWith('http') ? url : `${SITE_URL}${url}`;
+  return id ? `${SITE_URL}/api/images/${encodeURIComponent(id)}/public?v=2` : undefined;
 }
 
 async function getPopulatedHtml(req: Request, res: Response, statusCode: number, project: BlogProject | null) {
