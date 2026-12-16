@@ -11,7 +11,7 @@ const data=(uid:string,name:string,text:string)=>({ownerId:uid,sourceSite:'hub2'
 export async function dailyEnabled(){const u=driver.user();if(!isDailyAdmin(u))return false;const d=await driver.get('contentProjects',key(u.uid,settingsName));return d?.text!=='disabled';}
 export async function setDailyEnabled(enabled:boolean){const u=driver.user();if(!isDailyAdmin(u))throw new Error('관리자만 매일 발행을 설정할 수 있습니다.');const id=key(u.uid,settingsName),old=await driver.get('contentProjects',id);await driver.write('contentProjects',id,data(u.uid,settingsName,enabled?'enabled':'disabled'),old?._updateTime,!old);}
 export async function dailyStatus(){const u=driver.user(),date=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});return Promise.all([0,1,2].map(async n=>{const d=await driver.get('contentProjects',key(u.uid,`${date}_${n}`));return d?.text||'대기';}));}
-const subjects=[['제주 바다 산책','강릉 해변 여행','경주 골목 산책','부산 바다 여행','전주 한옥 산책','춘천 호수 여행'],['지역 카페 고르는 법','시장 먹거리 여행','집에서 즐기는 홈카페','동네 베이커리 산책','계절별 집밥 아이디어','친구와 나누는 브런치'],['생활 공간 정리','여유로운 주말 습관','여행 준비 체크리스트','계절별 집안 관리','사진으로 기록하는 일상','하루를 위한 시간 관리']];
+const subjects=[['제주 바다 산책','강릉 해변 여행','경주 골목 산책','부산 바다 여행','전주 한옥 산책','춘천 호수 여행'],['제주 애월 부모님 흑돼지 맛집 추천','부산 시장 먹거리 맛집 추천','강릉 바다뷰 카페 추천','전주 베이커리 카페 추천','경주 가족 한식 맛집 추천','서울 친구와 가기 좋은 브런치 맛집 추천'],['생활 공간 정리','여유로운 주말 습관','여행 준비 체크리스트','계절별 집안 관리','사진으로 기록하는 일상','하루를 위한 시간 관리']];
 let busy=false;
 export async function processDaily(images:any[],remote:(path:string,opts:RequestInit)=>Promise<Response>){
  if(busy)return false;
