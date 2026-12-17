@@ -2941,7 +2941,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                 </div>
 
                 {/* Immersive prose reading */}
-                <div className="prose prose-neutral max-w-none text-neutral-800 text-sm md:text-base leading-relaxed space-y-8">
+                <div data-milo-smart-article="" className="prose prose-neutral max-w-none text-neutral-800 text-sm md:text-base leading-relaxed space-y-8">
                   
                   <div className="text-neutral-700 text-sm md:text-base font-serif italic mb-8">
                     <ReadableText text={readingArticle.content.intro} />
