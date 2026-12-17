@@ -1,4 +1,4 @@
-/* MiloChief shared smart tags v1. Presentation only; no API, AI, DB, or tracking. */
+/* MiloChief shared smart tags v1.1. Presentation only; no API, AI, DB, or tracking. */
 (()=>{
 'use strict';
 // Presentation-only smart links: no fetch, no model calls, no new facts.
@@ -16,6 +16,18 @@ function smartLinkMatches(text){
   function collect(pattern,kind,makeURL){
     for(const match of text.matchAll(pattern)){
       const value=match[0];
+      if(kind==='map'&&pattern===road){
+        // A bare "여파로 6" or "실제로 20" is not a street address.
+        // Unqualified roads must have a numbered street suffix, an explicit
+        // address label, or an unambiguous well-known road name.
+        const prefix=text.slice(Math.max(0,match.index-26),match.index);
+        const after=text.slice(match.index+value.length);
+        if(/^\s*(?:%|원(?:[\s,.]|$)|만원|억원|개월|년간|개사|명(?:[\s,.]|$))/u.test(after))continue;
+        if(!new RegExp('^'+region+'[ \t]+','u').test(value)&&
+           !/[0-9]+(?:번길|길)[ \t]*[0-9]/u.test(value)&&
+           !/(?:도로명주소|도로명|주소|위치)\s*[:：]\s*$/u.test(prefix)&&
+           !/^(?:테헤란로|강남대로|세종대로|종로|을지로|충무로|도산대로|학동로|봉은사로|애월해안로|개봉로)[ \t]*\d/u.test(value))continue;
+      }
       matches.push({start:match.index,end:match.index+value.length,text:value,kind,href:makeURL(value)});
     }
   }
@@ -106,7 +118,7 @@ function augment(root){
     if(!block||isSkip(block)||count>=32||!q||!root.contains(block))return;
     if(block.matches('a,table,thead,tbody,tr,ul,ol,dl,select,option'))return;
     const key=kind+':'+q.toLowerCase().replace(/\s+/g,'');
-    const set=seen.get(block)||new Set();if(set.has(key))return;
+    const set=seen.get(block)||new Set();if(set.has(key)||(kind==='product'&&[...set].some(k=>k.startsWith('product:')&&k.slice(8).includes(key.slice(8)))))return;
     set.add(key);seen.set(block,set);count++;block.append(group(kind,q,href));
   }
   // Gather before appending so all matching uses only original content.
