@@ -7,6 +7,7 @@ import { identityContext, verifyIdentity, sharedPublicImage, invalidateSharedPub
 import { escapeHtml, scriptJson, stripMetadata, articleBody } from './server/seo.js';
 import { db, HubImage, BlogProject, BlogContent, AgentJob, ChatMessage, AgentThread, ReviewResult, BlogSection, isPublished } from './server/db.js';
 import { recommendPlan, generateBlog, reviewBlog, rewriteBlog, interpretAgentRequest } from './server/gemini.js';
+import {geminiStatus} from './server/gemini-routing.js';
 import { isGeminiError } from './server/gemini-errors.js';
 
 dotenv.config();
@@ -67,6 +68,7 @@ app.get('/api/config-status', async (req: Request, res: Response) => {
   const isGeminiConfigured = !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'YOUR_GEMINI_API_KEY';
   res.json({
     configured: isGeminiConfigured,
+    ...geminiStatus(),
     storageMode: 'firebase-client',
     serverStorageCredentialsRequired: false,
     geminiModel: process.env.GEMINI_TEXT_MODEL || 'gemini-3.8-flash',
@@ -175,7 +177,7 @@ app.post('/api/blog/generate', async (req: Request, res: Response) => {
       selectedImages = (imageIds || []).map((id: string) => db.getImageById(id)).filter(Boolean);
     }
 
-    const blogContent = await generateBlog(topic, { tone: tone || '감성적인 매거진 톤', audience: audience || '2030 여행자', keyword: keyword || topic }, selectedImages as HubImage[]);
+    const blogContent = await generateBlog(topic, { tone: tone || '감성적인 매거진 톤', audience: audience || '2030 여행자', keyword: keyword || topic }, selectedImages as HubImage[],req.body.daily===true&&String(user.email||'').toLowerCase()==='cyber924@naver.com'&&selectedImages.every((x:HubImage)=>x.visibility==='public'));
 
     const projectId = 'proj_' + Math.random().toString(36).substring(2, 11);
     const project: BlogProject = {
@@ -566,4 +568,5 @@ if (!process.env.VERCEL) app.listen(PORT, '0.0.0.0', () => {
 });
 
 export default app;
+
 

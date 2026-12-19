@@ -1,9 +1,9 @@
 import { GoogleGenAI, Type } from '@google/genai';
+import {routeGemini} from './gemini-routing.js';
 import { geminiError, normalizeGeminiError } from './gemini-errors.js';
 import { BlogContent, BlogProject, HubImage, ReviewResult, BlogSection, ChatMessage } from './db.js';
 
-const getAiClient = () => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
+const getAiClient = (apiKey:string) => {
   if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY' || apiKey === 'MY_GEMINI_API_KEY') {
     throw geminiError('GEMINI_API_KEY_MISSING', 'Gemini 서버 키가 설정되지 않았습니다. Vercel 환경변수 GEMINI_API_KEY를 확인해 주세요.');
   }
@@ -20,10 +20,9 @@ const getAiClient = () => {
 const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || 'gemini-3.8-flash';
 
 // Helpler to safely call Gemini with JSON schema output
-async function generateJson<T>(prompt: string, schema: any, systemInstruction?: string): Promise<T> {
-  const ai = getAiClient();
+async function generateJson<T>(prompt: string, schema: any, systemInstruction?: string,freeFirst=false): Promise<T> {
   try {
-    const response = await ai.models.generateContent({
+    const response = await routeGemini('downnara',freeFirst,apiKey=>getAiClient(apiKey).models.generateContent({
       model: TEXT_MODEL,
       contents: prompt,
       config: {
@@ -32,7 +31,7 @@ async function generateJson<T>(prompt: string, schema: any, systemInstruction?: 
         responseSchema: schema,
         temperature: 0.7,
       },
-    });
+    }));
 
     const text = response.text;
     if (!text) {
@@ -88,7 +87,7 @@ ${imageSummary || '없음'}
   return generateJson(prompt, schema, sysInstruction);
 }
 
-export async function generateBlog(topic: string, settings: { tone: string; audience: string; keyword: string }, images: HubImage[]): Promise<BlogContent> {
+export async function generateBlog(topic: string, settings: { tone: string; audience: string; keyword: string }, images: HubImage[],freeFirst=false): Promise<BlogContent> {
   const imageIdsList = images.map(i => i.id).join(', ');
   const imageSummary = images.map(i => `- [ID: ${i.id}] ${i.title} (내용: ${i.analysis?.summary || 'N/A'})`).join('\n');
   const prompt = `주제: ${topic}
@@ -152,7 +151,7 @@ ${imageSummary || '없음'}
   };
 
   const sysInstruction = '당신은 최고의 감성 트래블 에디터입니다. 생동감 넘치는 표현과 정직하고 깊이 있는 통찰을 통해 독자의 마음을 움직이는 고급스러운 매거진 글을 한국어로 창작합니다.';
-  return generateJson<BlogContent>(prompt+(/맛집|흑돼지|음식점\s*(?:추천|방문|비교)|식당\s*(?:추천|방문|고르|선택|비교|예약)|카페\s*(?:추천|고르|방문|투어|선택)|외식\s*(?:추천|장소)|먹거리\s*여행|브런치\s*(?:맛집|추천)/i.test(topic)?"\n맛집·카페 추천 기사 전용: 지역, 메뉴, 일행 취향과 방문 목적을 먼저 자유롭게 종합하여 모델이 알고 있는 실제 식당 후보를 추천한다. 일반적인 선택 요령만 반복하지 말고 각 식당의 정확한 상호·지점명을 소제목에 표시하며 2~3곳의 주요 메뉴, 알려진 위치, 추천 이유, 좌석·청결·주차·그릴링 등 관련 방문 조건을 비교한다. 최신 영업시간·가격·전화·서비스는 출처가 있으면 활용하고 확인하지 못한 항목은 확인 필요로 표시한다. 사진은 참고 자료이며 식당 선정에 강제 연결하지 않는다. 실제 체험·후기를 꾸미거나 존재하지 않는 업체·출처를 만들지 않는다. 본문은 한국어 공백 포함 약 2000자(1800~2200자 목표)로 구성한다.":''), schema, sysInstruction);
+  return generateJson<BlogContent>(prompt+(/맛집|흑돼지|음식점\s*(?:추천|방문|비교)|식당\s*(?:추천|방문|고르|선택|비교|예약)|카페\s*(?:추천|고르|방문|투어|선택)|외식\s*(?:추천|장소)|먹거리\s*여행|브런치\s*(?:맛집|추천)/i.test(topic)?"\n맛집·카페 추천 기사 전용: 지역, 메뉴, 일행 취향과 방문 목적을 먼저 자유롭게 종합하여 모델이 알고 있는 실제 식당 후보를 추천한다. 일반적인 선택 요령만 반복하지 말고 각 식당의 정확한 상호·지점명을 소제목에 표시하며 2~3곳의 주요 메뉴, 알려진 위치, 추천 이유, 좌석·청결·주차·그릴링 등 관련 방문 조건을 비교한다. 최신 영업시간·가격·전화·서비스는 출처가 있으면 활용하고 확인하지 못한 항목은 확인 필요로 표시한다. 사진은 참고 자료이며 식당 선정에 강제 연결하지 않는다. 실제 체험·후기를 꾸미거나 존재하지 않는 업체·출처를 만들지 않는다. 본문은 한국어 공백 포함 약 2000자(1800~2200자 목표)로 구성한다.":''), schema, sysInstruction,freeFirst);
 }
 
 export async function reviewBlog(content: BlogContent, images: HubImage[]): Promise<ReviewResult> {
@@ -292,4 +291,5 @@ ${currentProjSummary}
   const sysInstruction = '당신은 사용자의 텍스트 및 음성 지시를 분석하여 필요한 기획, 작성, 검수, 교체, 저장, 발행 프로세스를 체계적으로 수행하는 "Hub Studio 2"의 만능 콘텐츠 AI 어시스턴트입니다.';
   return generateJson<any>(prompt, schema, sysInstruction);
 }
+
 

@@ -59,7 +59,7 @@ export async function processDaily(images:any[],remote:(path:string,opts:Request
      const topic=subjects[i][n%subjects[i].length]+' — '+['초보자를 위한 실용 가이드','여유롭게 즐기는 방법','준비와 선택의 기준'][Math.floor(n/6)%3];
      const imageList=images.slice(i*2,i*2+2).length?images.slice(i*2,i*2+2):images.slice(0,2);
      const metadata=imageList.map(({id,title,tags,category,analysis,visibility,sourceProject})=>({id,title,tags,category,analysis,visibility,sourceProject}));
-     const response=await remote('/api/blog/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,keyword:topic,imageIds:metadata.map(x=>x.id),images:metadata})});
+     const response=await remote('/api/blog/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,keyword:topic,imageIds:metadata.map(x=>x.id),images:metadata,daily:true})});
      const generated=await response.json();
      if(!response.ok||generated.error||!generated.content?.sections?.length)throw Error(generated.error?.message||'글 생성 실패');
      generated.id=projectId;
@@ -87,3 +87,4 @@ export async function processDaily(images:any[],remote:(path:string,opts:Request
   return changed;
  }finally{busy=false;}
 }
+
