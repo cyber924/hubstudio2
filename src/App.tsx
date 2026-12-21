@@ -1,3 +1,4 @@
+import {RestaurantCards} from './RestaurantCards';
 import MiloAdSlot from "./MiloAdSlot";
 import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
 import {ReadableText,plainText} from './ReadableText';
@@ -2987,12 +2988,14 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                     </div>
                   )}
 
+                  <RestaurantCards content={readingArticle.content} />
+
                   {/* Tags footer */}
                   {readingArticle.content.tags && readingArticle.content.tags.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2 mt-8 pt-6 border-t border-neutral-100 text-xs font-mono text-neutral-400 uppercase tracking-widest">
                       <span>TAGS:</span>
                       {readingArticle.content.tags.map((tag: string) => (
-                        <span key={tag} className="text-neutral-500">· #{tag}</span>
+                        <a key={tag} href={'https://search.naver.com/search.naver?query='+encodeURIComponent(tag)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-neutral-200 px-2 py-1 text-neutral-600 hover:text-[#087a42]">#{tag}</a>
                       ))}
                     </div>
                   )}
