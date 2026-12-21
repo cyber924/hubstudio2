@@ -41,7 +41,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 // Import Firebase client auth and firestore SDK
 import { auth as clientAuth, db as clientDb } from './lib/firebase';
-import { clientRequest } from './lib/content-store';
+import { clientRequest, saveProject } from './lib/content-store';
 import { collection, getDocs, query } from 'firebase/firestore';
 import { 
   signInWithEmailAndPassword, 
@@ -212,6 +212,7 @@ export default function App() {
 
   // Gallery view states
   const [images, setImages] = useState<HubImage[]>([]);
+  const [manualDraft, setManualDraft] = useState('');
   const [selectedImages, setSelectedImages] = useState<HubImage[]>([]);
   const [activeImageDetail, setActiveImageDetail] = useState<HubImage | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
@@ -961,6 +962,36 @@ export default function App() {
     } finally {
       setStudioLoading(false);
     }
+  };
+
+  // Editors can register a fact-checked manuscript without calling the AI generator.
+  const handleManualDraft = async () => {
+    if (!currentUser || currentUser.email?.toLowerCase() !== 'cyber924@naver.com') return;
+    setStudioLoading(true);
+    try {
+      const raw = JSON.parse(manualDraft);
+      const required = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+      if (!required(raw.title) || !required(raw.description) || !required(raw.intro) || !required(raw.closing) || !Array.isArray(raw.sections) || raw.sections.length < 2 || raw.sections.length > 8 || !Array.isArray(raw.tags) || !raw.tags.every(required)) throw new Error('제목, 소개, 본문, 마무리, 태그를 확인하세요.');
+      if ([...projectsList, ...publicArticles].some(p => (p.content?.title || p.title) === raw.title)) throw new Error('동일 제목의 원고가 이미 있습니다.');
+      const used = new Set<string>();
+      const sections = raw.sections.map((section: any, i: number) => {
+        if (!required(section.heading) || !required(section.body)) throw new Error('소제목 및 본문을 입력하세요.');
+        let imageId: string | undefined;
+        if (section.imageTitle) {
+          const matches = images.filter(img => img.visibility === 'public' && img.title === section.imageTitle);
+          if (matches.length !== 1 || used.has(matches[0].id) || !required(section.caption) || !required(section.alt)) throw new Error('고유한 공개 이미지 제목 및 이미지 설명을 확인하세요: ' + section.imageTitle);
+          imageId = matches[0].id; used.add(imageId);
+        }
+        return {id: 'section_' + (i+1), heading:section.heading, body:section.body, ...(imageId ? {imageId,caption:section.caption,alt:section.alt} : {})};
+      });
+      const now = new Date().toISOString();
+      const content: BlogContent = {title:raw.title,description:raw.description,intro:raw.intro,sections,closing:raw.closing,faq:[],tags:raw.tags};
+      const draft: BlogProject = {schemaVersion:1,id:'editor_'+crypto.randomUUID(),siteId:'hub2',ownerId:currentUser.uid,title:content.title,keyword:raw.tags[0]||content.title,tone:'정보형 가이드',audience:'매거진 독자',status:'draft',visibility:'private',selectedImageIds:[...used],content,createdAt:now,updatedAt:now,revision:1};
+      const saved = await saveProject(draft,undefined,true);
+      setActiveProject(saved); setManualDraft(''); loadProjects();
+      showToast('직접 작성한 원고가 비공개로 저장됐습니다. 내용을 확인 후 발행하세요.');
+    } catch (error) { showToast(error instanceof Error ? error.message : '원고 등록 실패','error'); }
+    finally { setStudioLoading(false); }
   };
 
   // SAVE PROJECT DRAFT MANUALLY
@@ -2163,6 +2194,8 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                     {studioLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <PenTool className="w-4 h-4" />}
                     감성 라이프스타일 글 생성하기
                   </button>
+                  {currentUser?.email?.toLowerCase()==='cyber924@naver.com' && <details className="mt-4 text-xs text-neutral-600"><summary className="cursor-pointer font-semibold">검증 원고 직접 등록</summary><textarea aria-label="검증 원고 JSON" value={manualDraft} onChange={e=>setManualDraft(e.target.value)} placeholder="title, description, intro, sections, closing, tags JSON" className="mt-3 w-full rounded-lg border p-3 font-mono" rows={5}/><button type="button" onClick={handleManualDraft} disabled={studioLoading||!manualDraft.trim()} className="mt-2 w-full rounded-lg border p-3 font-semibold disabled:opacity-50">검증 원고 비공개 저장</button></details>}
+
                 </div>
 
                 {/* Review Results Card (Visible only when review exists) */}
