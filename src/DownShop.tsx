@@ -37,7 +37,7 @@ export default function DownShop(){
  const [catalog,setCatalog]=useState<Catalog|null>(null),[error,setError]=useState(false),[query,setQuery]=useState(''),[category,setCategory]=useState('전체'),[page,setPage]=useState(1),[examplesOnly,setExamplesOnly]=useState(false);
  const [selected,setSelected]=useState(()=>new URLSearchParams(location.search).get('product'));
  useEffect(()=>{document.title='다운샵 | 일상에 필요한 쇼핑'; const onPop=()=>setSelected(new URLSearchParams(location.search).get('product')); window.addEventListener('popstate',onPop);fetch('/downshop-products.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(setCatalog).catch(()=>setError(true)); return()=>window.removeEventListener('popstate',onPop)},[]);
- const list=useMemo(()=>catalog?.items.filter(x=>(category==='전체'||x.category===category)&&x.name.toLowerCase().includes(query.trim().toLowerCase())&&(!examplesOnly||!!sampleComparisons[x.id]))||[],[catalog,query,category,examplesOnly]);
+ const list=useMemo(()=>catalog?.items.filter(x=>(category==='전체'||x.category===category)&&x.name.toLowerCase().includes(query.trim().toLowerCase())&&(!examplesOnly||!!sampleComparisons[x.id])).sort((a,b)=>Number(!!sampleComparisons[b.id])-Number(!!sampleComparisons[a.id]))||[],[catalog,query,category,examplesOnly]);
  const item=catalog?.items.find(x=>x.id===selected);
  const open=(id:string|null)=>{const url=id?`/shop?product=${encodeURIComponent(id)}`:'/shop';history.pushState({},'',url);setSelected(id);window.scrollTo({top:0,behavior:'smooth'});};
  useEffect(()=>{setPage(1)},[query,category,examplesOnly]);
