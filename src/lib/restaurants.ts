@@ -1,4 +1,5 @@
-export type RestaurantProfile = {id:string; name:string; aliases:string[]; region:string; category:string; address:string; phone:string; hours:string; menu:string; price:string; transit:string; parking:string; tip:string; sourceName:string; sourceUrl:string; reservationUrl?:string; checkedAt:string};
+import {normalizeRestaurantInfo,normalizeRestaurantName} from './restaurant-info';
+export type RestaurantProfile = {id:string; name:string; aliases:string[]; region:string; category:string; address:string; phone:string; hours:string; menu:string; price:string; transit:string; parking:string; tip:string; sourceName:string; sourceUrl:string; reservationUrl?:string; checkedAt:string; origin?:'ai'; reservationNote?:string};
 const date='2026-12-21';
 export const RESTAURANTS: RestaurantProfile[] = [
 {id:'seongsu-gamjatang',name:'소문난성수감자탕',aliases:['소문난성수감자탕','소문난 성수 감자탕'],region:'성수',category:'한식 · 감자탕',address:'서울 성동구 연무장길 45',phone:'02-465-6580',hours:'매일 24시간',menu:'감자탕 · 감자국 · 볶음밥',price:'현장 메뉴판 확인',transit:'성수역 4번 출구 약 229m',parking:'매장 주차 또는 공영주차장 (조건 확인)',tip:'일행 전원이 도착한 뒤 입장 안내. 혼밥 좌석과 포장 가능.',sourceName:'서울관광재단 Visit Seoul',sourceUrl:'https://korean.visitseoul.net/restaurants/SeongsuGamjatang/KOPlceoxk',checkedAt:date},
@@ -12,11 +13,14 @@ export const RESTAURANTS: RestaurantProfile[] = [
 {id:'jeju-childonga',name:'칠돈가 유수암점',aliases:['칠돈가 유수암점','칠돈가 새별오름점','칠돈가 애월점'],region:'애월',category:'흑돼지',address:'제주 제주시 애월읍 유수암평화5길 8',phone:'0507-1440-1578',hours:'13:00~22:00',menu:'흑돼지 근고기 · 통오겹살 · 목살',price:'현장 메뉴판 확인',transit:'유수암평화로 인근',parking:'매장 문의',tip:'휴무와 주문 마감 확인.',sourceName:'다이닝코드 매장 안내',sourceUrl:'https://www.diningcode.com/profile.php?rid=edm28acumXS0',checkedAt:'2026-12-17'},
 ];
 const norm=(v:unknown)=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
-export function matchRestaurants(content:{title?:string;intro?:string;sections?:{heading?:string}[]}):RestaurantProfile[]{
+export function matchRestaurants(content:{title?:string;intro?:string;sections?:{heading?:string}[];restaurantInfo?:unknown}):RestaurantProfile[]{
  const headings=(content.sections||[]).map(s=>norm(s.heading));
  const context=norm([content.title,content.intro,...headings].join(' '));
- return RESTAURANTS.filter(r=>(context.includes(norm(r.region))||(r.region==='홍대'&&/합정|상수/.test(context))||(r.region==='애월'&&/유수암|새별오름/.test(context)))&&r.aliases.some(a=>headings.some(h=>h.includes(norm(a)))));
+ const verified=RESTAURANTS.filter(r=>(context.includes(norm(r.region))||(r.region==='홍대'&&/합정|상수/.test(context))||(r.region==='애월'&&/유수암|새별오름/.test(context)))&&r.aliases.some(a=>headings.some(h=>h.includes(norm(a)))));
+ const seen=new Set(verified.flatMap(r=>[r.name,...r.aliases].map(normalizeRestaurantName)));
+ const generated=normalizeRestaurantInfo(content.restaurantInfo,content.sections||[]).filter(r=>!seen.has(normalizeRestaurantName(r.name))).map((r):RestaurantProfile=>({...r,id:'ai-'+normalizeRestaurantName(r.name),aliases:[r.name],origin:'ai',sourceName:'AI 참고 정보 · 외부 검증 전',sourceUrl:'',checkedAt:'',reservationNote:r.reservation}));
+ return [...verified,...generated];
 }
-export const mapUrl=(r:RestaurantProfile)=>'https://map.naver.com/p/search/'+encodeURIComponent(r.name+' '+r.address);
+export const mapUrl=(r:RestaurantProfile)=>'https://map.naver.com/p/search/'+encodeURIComponent(r.name+' '+(r.address==='확인 필요'?r.region:r.address));
 export const callUrl=(r:RestaurantProfile)=>'tel:'+r.phone.replace(/\D/g,'');
-export const restaurantFields=(r:RestaurantProfile)=>[['업종',r.category],['주소',r.address],['전화번호',r.phone],['영업시간',r.hours],['대표 메뉴',r.menu],['가격 안내',r.price],['교통',r.transit],['주차',r.parking],['예약',r.reservationUrl?'예약·대기 플랫폼 확인':'지도 또는 전화로 가능 여부 확인'],['방문 팁',r.tip]];
+export const restaurantFields=(r:RestaurantProfile)=>[['업종',r.category],['주소',r.address],['전화번호',r.phone],['영업시간',r.hours],['대표 메뉴',r.menu],['가격 안내',r.price],['교통',r.transit],['주차',r.parking],['예약',r.reservationUrl?'예약·대기 플랫폼 확인':r.reservationNote&&r.reservationNote!=='확인 필요'?r.reservationNote+' (확인 필요)':'지도 또는 전화로 가능 여부 확인'],['방문 팁',r.tip]];

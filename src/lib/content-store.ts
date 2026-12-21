@@ -1,3 +1,4 @@
+import {normalizeRestaurantInfo,restaurantSmartTags} from './restaurant-info';
 import { createFirestoreRest } from './firestore-rest';
 
 export function createContentStore(driver:any=createFirestoreRest()) {
@@ -8,7 +9,7 @@ function normalizeProject(id:string,p:any) {
   let raw=p.content||p;
   if(p.contentJson){try{raw=JSON.parse(p.contentJson);}catch{throw new Error('저장된 원고 형식을 확인해주세요.');}}
   const sections=(raw.sections||[]).map((s:any,i:number)=>({id:s.id||`section_${i+1}`,heading:s.heading||s.title||'',body:s.body||s.content||'',imageId:s.imageId,caption:s.caption||s.imageCaption,alt:s.alt||s.imageCaption||s.title||''}));
-  return clean({...p,schemaVersion:1,id,siteId:'hub2',title:p.title||raw.title,keyword:p.keyword||'',tone:p.tone||'',audience:p.audience||'',revision:p.revision||1,updatedAt:p.updatedAt||p.createdAt,selectedImageIds:p.selectedImageIds||p.imageIds||sections.map((s:any)=>s.imageId).filter(Boolean),content:{title:raw.title||p.title,description:raw.description||raw.metaDescription||raw.summary||'',intro:raw.intro||raw.summary||'',sections,closing:raw.closing||'',faq:raw.faq||[],tags:raw.tags||raw.seoTags||[]},...(p.status==='published'?{publishedArticleId:p.publishedArticleId||id}:{})});
+  return clean({...p,schemaVersion:1,id,siteId:'hub2',title:p.title||raw.title,keyword:p.keyword||'',tone:p.tone||'',audience:p.audience||'',revision:p.revision||1,updatedAt:p.updatedAt||p.createdAt,selectedImageIds:p.selectedImageIds||p.imageIds||sections.map((s:any)=>s.imageId).filter(Boolean),content:{title:raw.title||p.title,description:raw.description||raw.metaDescription||raw.summary||'',intro:raw.intro||raw.summary||'',sections,closing:raw.closing||'',faq:raw.faq||[],...((Array.isArray(raw.restaurantInfo))?{restaurantInfo:normalizeRestaurantInfo(raw.restaurantInfo,sections)}:{}),tags:restaurantSmartTags(raw.tags||raw.seoTags||[],normalizeRestaurantInfo(raw.restaurantInfo,sections))},...(p.status==='published'?{publishedArticleId:p.publishedArticleId||id}:{})});
 }
 function owned(p:any){if(!p||p.ownerId!==user().uid||p.siteId!=='hub2')throw new Error('이 계정의 허브스튜디오2 원고가 아닙니다.');return p;}
 function failure(error:any,collection:string,operation:string):never{

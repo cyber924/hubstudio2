@@ -1,3 +1,4 @@
+import {normalizeRestaurantInfo,restaurantSmartTags} from '../src/lib/restaurant-info.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { BlogProject } from './db.js';
 import { projectId } from './firebase-admin.js';
@@ -21,7 +22,7 @@ export function sharedProject(doc: any): BlogProject | null {
   let raw = p.content || p;
   if (typeof p.contentJson === 'string') { try { raw = JSON.parse(p.contentJson); } catch { return null; } }
   const sections = (raw.sections || []).map((s: any, i: number) => ({ id: s.id || `section_${i+1}`, heading: s.heading || s.title || '', body: s.body || s.content || '', imageId: s.imageId, caption: s.caption || s.imageCaption, alt: s.alt || s.imageCaption || s.heading || s.title || '' }));
-  return { schemaVersion: 1, id, siteId: 'hub2', ownerId: p.ownerId, title: p.title, keyword: p.keyword || '', tone: p.tone || '', audience: p.audience || '', status: p.status, visibility: p.visibility || 'private', selectedImageIds: p.selectedImageIds || sections.map((s:any)=>s.imageId).filter(Boolean), content: { title: raw.title || p.title, description: raw.description || raw.metaDescription || raw.summary || '', intro: raw.intro || raw.summary || '', sections, closing: raw.closing || '', faq: raw.faq || [], tags: raw.tags || raw.seoTags || [] }, createdAt: p.createdAt, updatedAt: p.updatedAt || p.createdAt, revision: p.revision || 1, ...(p.status === 'published' ? { publishedArticleId: p.publishedArticleId || id, publishedAt: p.publishedAt || p.updatedAt || p.createdAt } : {}) } as BlogProject;
+  return { schemaVersion: 1, id, siteId: 'hub2', ownerId: p.ownerId, title: p.title, keyword: p.keyword || '', tone: p.tone || '', audience: p.audience || '', status: p.status, visibility: p.visibility || 'private', selectedImageIds: p.selectedImageIds || sections.map((s:any)=>s.imageId).filter(Boolean), content: { title: raw.title || p.title, description: raw.description || raw.metaDescription || raw.summary || '', intro: raw.intro || raw.summary || '', sections, closing: raw.closing || '', faq: raw.faq || [], ...((Array.isArray(raw.restaurantInfo))?{restaurantInfo:normalizeRestaurantInfo(raw.restaurantInfo,sections)}:{}),tags:restaurantSmartTags(raw.tags||raw.seoTags||[],normalizeRestaurantInfo(raw.restaurantInfo,sections)) }, createdAt: p.createdAt, updatedAt: p.updatedAt || p.createdAt, revision: p.revision || 1, ...(p.status === 'published' ? { publishedArticleId: p.publishedArticleId || id, publishedAt: p.publishedAt || p.updatedAt || p.createdAt } : {}) } as BlogProject;
 }
 async function query(collection: string, field: string, value: string, token?: string) {
   const docs: any[] = [];

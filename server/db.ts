@@ -1,4 +1,5 @@
 import fs from 'fs';
+import type { RestaurantInfo } from '../src/lib/restaurant-info.js';
 import { newestPublishedFirst } from './public-order.js';
 import path from 'path';
 import { adminDb } from './firebase-admin.js';
@@ -50,6 +51,7 @@ export interface BlogContent {
   closing: string;
   faq: Array<{ question: string; answer: string }>;
   tags: string[];
+  restaurantInfo?: RestaurantInfo[];
 }
 
 export interface ReviewIssue {
