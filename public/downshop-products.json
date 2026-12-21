@@ -1,0 +1,1106 @@
+{
+  "schemaVersion": "1.0",
+  "description": "상품 식별 및 검색 안내. 가격과 배송비는 확인되지 않았습니다.",
+  "items": [
+    {
+      "id": "ds-001",
+      "name": "농심 신라면 봉지면 120g",
+      "category": "면·라면",
+      "source": {
+        "name": "농심 공식 브랜드관",
+        "url": "https://brand.nongshim.com/shinramyun/main/index"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-002",
+      "name": "농심 신라면 골드 125g",
+      "category": "면·라면",
+      "source": {
+        "name": "농심 공식 브랜드관",
+        "url": "https://brand.nongshim.com/shinramyun/main/index"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-003",
+      "name": "농심 신라면큰사발면 114g",
+      "category": "면·라면",
+      "source": {
+        "name": "농심 공식 브랜드관",
+        "url": "https://brand.nongshim.com/shinramyun/main/index"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-004",
+      "name": "농심 신라면컵 65g",
+      "category": "면·라면",
+      "source": {
+        "name": "농심 공식 브랜드관",
+        "url": "https://brand.nongshim.com/shinramyun/main/index"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-005",
+      "name": "농심 신라면 120g 5개",
+      "category": "면·라면",
+      "source": {
+        "name": "농심몰",
+        "url": "https://m.nongshimshop.com/product/detail.html?product_no=2660"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-006",
+      "name": "농심 신라면 120g 20개",
+      "category": "면·라면",
+      "source": {
+        "name": "농심몰",
+        "url": "https://m.e-nongshim.com/product/detail.html?product_no=2458"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-007",
+      "name": "[박스특가]햇반 작은공기 130g, 36개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-008",
+      "name": "[박스특가]햇반 큰 공기 300g, 30개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-009",
+      "name": "햇반 새우 볶음밥 420g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-010",
+      "name": "[박스특가]햇반 잡곡밥 210g, 36개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-011",
+      "name": "[박스특가]햇반 찰잡곡밥 210g, 36개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-012",
+      "name": "햇반 찰잡곡밥 210g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-013",
+      "name": "백설 스파게티면 500g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-014",
+      "name": "[박스특가]햇반 흑미밥 210g, 36개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-015",
+      "name": "햇반 잡곡밥 210g, 8개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-016",
+      "name": "[햇반 잡곡밥 세트]햇반 잡곡밥 210g, 8개+찰잡곡밥 210g, 8개+흑미밥 210g, 8개(총24개)",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-017",
+      "name": "햇반 통단팥죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-018",
+      "name": "[무료배송][5+5]햇반 통단팥죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-019",
+      "name": "햇반 작은공기 130g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-020",
+      "name": "[박스특가]햇반컵반 스팸마요덮밥 219g, 24개",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-021",
+      "name": "햇반 큰 공기 300g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-022",
+      "name": "농심 라면 20봉(신라면5,안성5,너구리5,짜파게티5)",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-023",
+      "name": "[박스특가]햇반컵반 치킨마요덮밥 233g, 24개",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-024",
+      "name": "미정당 국산쌀 떡국떡 1kg",
+      "category": "떡",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-025",
+      "name": "햇반 잡곡밥 210g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-026",
+      "name": "햇반 스팸김치 볶음밥 440g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-027",
+      "name": "햇반 김치치즈 주먹밥 500g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-028",
+      "name": "[무료배송][5+5]햇반 전복죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-029",
+      "name": "햇반 전복죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-030",
+      "name": "햇반 닭갈비 볶음밥 440g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-031",
+      "name": "햇반 동지팥죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-032",
+      "name": "[박스특가]햇반컵반 참치마요덮밥 204g, 24입",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-033",
+      "name": "CJ 베트남쌀국수 2인분 375g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-034",
+      "name": "CJ 우동면사리 190g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-035",
+      "name": "햇반 차돌깍두기 볶음밥 410g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-036",
+      "name": "[무료배송][5+5]햇반 전복내장죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-037",
+      "name": "햇반 전복내장죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-038",
+      "name": "햇반 만능 계란 볶음밥 400g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-039",
+      "name": "미정당 방앗간 참쌀 떡국떡 400g",
+      "category": "떡",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-040",
+      "name": "[박스특가]햇반컵반 강된장보리비빔밥 280g, 24개",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-041",
+      "name": "햇반솥반 전복내장영양밥 200g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-042",
+      "name": "햇반 작은공기 130g, 6개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-043",
+      "name": "햇반 불고기 주먹밥 500g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-044",
+      "name": "햇반 흑미밥 210g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-045",
+      "name": "햇반 참치마요 주먹밥 500g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-046",
+      "name": "햇반컵반 스팸마요덮밥 219g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-047",
+      "name": "[박스특가]햇반 발아현미밥 작은공기 130g, 3개 번들, 12개(총 36개)",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-048",
+      "name": "햇반컵반 치킨마요덮밥 233g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-049",
+      "name": "[무료배송][5+5]햇반 듬뿍 녹두닭죽 420g",
+      "category": "죽",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-050",
+      "name": "[박스특가]햇반솥반 소고기우엉밥 200g, 18개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-051",
+      "name": "햇반솥반 소고기우엉밥 200g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-052",
+      "name": "햇반컵반 스팸김치덮밥 251g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-053",
+      "name": "햇반컵반 철판제육덮밥 256g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-054",
+      "name": "햇반솥반 꿀약밥 210g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-055",
+      "name": "[쟁여특가] 햇반 솥반 꿀약밥 210G, 18개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-056",
+      "name": "백설 생칼국수면 550g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-057",
+      "name": "햇반솥반 버섯 영양밥 200g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-058",
+      "name": "햇반컵반 참치마요덮밥 204g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-059",
+      "name": "미정당 방앗간 참쌀 떡볶이떡 360g",
+      "category": "떡",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-060",
+      "name": "햇반 스팸김치 주먹밥 500g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-061",
+      "name": "햇반컵반 김치날치알밥 188g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-062",
+      "name": "햇반 골든퀸 쌀밥 210g, 6개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-063",
+      "name": "햇반컵반 강된장보리비빔밥 280g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-064",
+      "name": "햇반 발아현미밥 작은공기 130g, 3개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-065",
+      "name": "햇반 불고기 비빔밥 410g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-066",
+      "name": "햇반 버터장조림 주먹밥 500g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-067",
+      "name": "햇반솥반 뿌리채소 영양밥 200g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-068",
+      "name": "햇반컵반 직화짜장덮밥 281g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-069",
+      "name": "햇반컵반 불닭마요덮밥 219g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-070",
+      "name": "햇반 흑미밥 210g, 8개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-071",
+      "name": "햇반 찰잡곡밥 210g, 8개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-072",
+      "name": "햇반 현미밥 210g, 8개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-073",
+      "name": "햇반컵반 버터장조림비빔밥 216g",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-074",
+      "name": "백설 대왕 납작당면 300g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-075",
+      "name": "[박스특가]햇반 현미밥 210g, 36개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-076",
+      "name": "[박스특가]햇반 라이스플랜 서리태흑미밥 210g, 36개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-077",
+      "name": "햇반 100%국내산 현미로 지은 현미밥 130g, 3개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-078",
+      "name": "농심 라면 10봉(신라면5, 너구리5)",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-079",
+      "name": "농심 라면 10봉(신라면5, 안성탕면5)",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-080",
+      "name": "햇반 스팸김치 볶음밥 220g(용기형)",
+      "category": "간편식",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-081",
+      "name": "햇반 발아현미밥 210g, 8개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-082",
+      "name": "백설 소면 500g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-083",
+      "name": "햇반 현미밥 210g",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-084",
+      "name": "농심 김치 사발면 86g, 12개",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-085",
+      "name": "백설 중면 900g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-086",
+      "name": "농심 라면 20봉(안성탕면10, 짜파게티10)",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-087",
+      "name": "햇반 흑미밥 작은공기 130g, 3개 번들",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-088",
+      "name": "농심 오징어짬뽕 소컵 70g, 12개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-089",
+      "name": "농심 튀김우동 소컵 62g, 12개",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-090",
+      "name": "농심 신라면 건면 97g, 20봉",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-091",
+      "name": "백설 메밀국수 400g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-092",
+      "name": "농심 안성탕면 125g, 10봉",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-093",
+      "name": "농심 김치 사발면 24개입 (1box)",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-094",
+      "name": "농심 신라면 툼바 4개+신라면 10개 + 짜파게티 5개",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-095",
+      "name": "농심 올리브 짜파게티 140g, 20봉",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-096",
+      "name": "백설 칼국수면 900g",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-097",
+      "name": "농심 신라면 소컵 65g, 30개",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-098",
+      "name": "농심 새우탕 소컵 67g, 30개",
+      "category": "즉석밥",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-099",
+      "name": "농심 신라면 툼바 4개 + 신라면 5개 + 짜파게티 10개",
+      "category": "면·라면",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    },
+    {
+      "id": "ds-100",
+      "name": "미정당 국산쌀 떡국떡 700g",
+      "category": "떡",
+      "source": {
+        "name": "CJ더마켓",
+        "url": "https://www.cjthemarket.com/the/product/category-product-list?ctgrId=0018"
+      },
+      "offers": [],
+      "priceStatus": "unverified"
+    }
+  ]
+}

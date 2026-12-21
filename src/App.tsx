@@ -1507,6 +1507,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
         {/* Zone 2: Navigation link group */}
         <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-neutral-600">
+          <a href="/shop" className="font-bold text-[#a83c25] hover:text-neutral-900 py-1">다운샵</a>
           <a href="/about" onClick={e => { e.preventDefault(); setCurrentView('about'); }} className={`hover:text-neutral-900 py-1 ${currentView === 'about' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}>소개</a>
           <button 
             onClick={() => setCurrentView('magazine')} 
@@ -1626,6 +1627,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                 </div>
 
                 <nav className="flex flex-col gap-3">
+                  <a href="/shop" className="flex items-center gap-3.5 text-left py-3.5 px-4 rounded-xl text-sm font-bold text-[#a83c25]">🛒 다운샵</a>
                   <button onClick={() => { setCurrentView('about'); setMobileMenuOpen(false); }} className="flex items-center gap-3.5 text-left py-3.5 px-4 rounded-xl text-sm text-neutral-600"><BookOpen className="w-4 h-4"/>서비스 소개</button>
                   <button 
                     onClick={() => { setCurrentView('magazine'); setMobileMenuOpen(false); }}
