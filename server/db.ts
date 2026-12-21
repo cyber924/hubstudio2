@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { newestPublishedFirst } from './public-order.js';
 import path from 'path';
 import { adminDb } from './firebase-admin.js';
 import { sharedPublicProjects, sharedOwnedProjects, identityContext, sharedPublicProjectById } from './shared-content.js';
@@ -91,6 +92,7 @@ export interface BlogProject {
   content: BlogContent;
   review?: ReviewResult;
   publishedArticleId?: string;
+  publishedAt?: string;
   createdAt: string;
   updatedAt: string;
   revision: number;
@@ -442,7 +444,7 @@ export class FirestoreDatabase {
   async getProjectsOnSite(siteId: string) {
     const stored = this.store !== adminDb ? await this.site<BlogProject>(COLLECTIONS.projects, siteId) : [];
     const shared = this.store === adminDb && siteId === 'hub2' ? await sharedPublicProjects() : [];
-    return [...new Map([...shared, ...stored].map(p => [p.id, p])).values()];
+    return newestPublishedFirst([...new Map([...shared, ...stored].map(p => [p.id, p])).values()]);
   }
   async getProjectById(id: string) {
     if (this.store === adminDb) {

@@ -302,7 +302,8 @@ app.get('/api/projects', async (req: Request, res: Response) => {
   const status = req.query.status as 'draft' | 'published' | undefined;
 
   if (status === 'published') {
-    if (req.query.fresh === '1') invalidateSharedPublicProjects();
+    res.set('Cache-Control', 'no-store');
+    invalidateSharedPublicProjects();
     const allProjects = (await db.getProjectsOnSite(siteId));
     const publishedList = allProjects.filter(isPublished);
     
@@ -365,8 +366,9 @@ app.get('/api/blog/public/:id', async (req: Request, res: Response) => {
 });
 
 // List All Public Published Articles (For Magazine feed)
-app.get('/api/blog/public', async (req: Request, res: Response) => {
-  if (req.query.fresh === '1') invalidateSharedPublicProjects();
+app.get('/api/blog/public', async (_req: Request, res: Response) => {
+  res.set('Cache-Control', 'no-store');
+  invalidateSharedPublicProjects();
   const articles = (await db.getPublishedArticles(siteId));
   
   // Deduplicate by base projectId or title to prevent duplicate copies in the bottom feed!
@@ -499,6 +501,8 @@ app.get('/about', async (req: Request, res: Response) => {
 });
 
 for (const route of ['/', '/webzine']) app.get(route, async (req: Request, res: Response) => {
+  res.set('Cache-Control', 'no-store');
+  invalidateSharedPublicProjects();
   const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
   const title = req.path === '/' ? `${siteName} | 라이프스타일 비주얼 매거진` : `공식 웹진 아카이브 | ${siteName}`;
   const description = req.path === '/' ? '여행과 생활 이야기를 읽고 마일로와 콘텐츠를 만들며 공개 웹진의 글을 텍스트와 PDF로 보관하는 다운나라 스토어입니다.' : '다운나라 스토어에서 발행한 여행, 음식, 생활 콘텐츠를 모아 보는 공식 웹진 아카이브입니다.';
