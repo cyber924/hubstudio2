@@ -1,0 +1,22 @@
+import {getApp} from 'firebase/app';
+import {collection,doc,getDocs,runTransaction} from 'firebase/firestore';
+import {getDownloadURL,getStorage,ref,uploadBytes} from 'firebase/storage';
+import {auth,db} from './firebase';
+import {mergeProducts,publicItem,validProduct,seedUrl,type ShopProduct,type ShopCatalog} from './downshop-data';
+const ADMIN='cyber924@naver.com';
+const privateCollection='downShopPrivate',publicCollection='downShopPublic';
+const bucket='gs://studio-9240700230-1dd9a.firebasestorage.app';
+function requireAdmin(){const user=auth.currentUser;if(!user||user.email?.toLowerCase()!==ADMIN)throw new Error('기존 다운나라스토어 관리자 계정으로 로그인해 주세요.');return user}
+export async function loadAdminProducts(){requireAdmin();const [res,snap]=await Promise.all([fetch(seedUrl),getDocs(collection(db,privateCollection))]);if(!res.ok)throw new Error('기본 상품 목록을 읽을 수 없습니다.');const seed=await res.json() as ShopCatalog;return mergeProducts(seed.items,snap.docs.map(d=>d.data() as ShopProduct),true)}
+export async function saveProducts(items:ShopProduct[]){
+ requireAdmin();for(const p of items){const errors=validProduct(p);if(errors.length)throw new Error(`${p.name}: ${errors.join(' ')}`)}
+ let saved=0;
+ for(let i=0;i<items.length;i+=100){const chunk=items.slice(i,i+100);requireAdmin();try{
+  await runTransaction(db,async tx=>{
+   const snapshots=await Promise.all(chunk.map(p=>tx.get(doc(db,privateCollection,p.id))));
+   for(let k=0;k<chunk.length;k++){const item=chunk[k],current=snapshots[k].data();if((current?.updatedAt||'')!==(item.updatedAt||''))throw new Error(`${item.name}: 다른 곳에서 수정되었습니다. 목록을 새로고침하고 다시 확인해 주세요.`)}
+   const updatedAt=new Date().toISOString();for(const item of chunk){const data={...item,updatedAt};tx.set(doc(db,privateCollection,item.id),data);tx.set(doc(db,publicCollection,item.id),publicItem(data))}
+  });saved+=chunk.length;
+ }catch(e:any){throw new Error(`${saved}개 저장 완료 후 실패: ${e?.message||'저장 실패'}. 목록을 새로고침하고 다시 확인해 주세요.`)}}return saved;
+}
+export async function uploadProductImage(id:string,file:File){requireAdmin();if(!/^[A-Za-z0-9_-]{1,80}$/.test(id))throw new Error('상품 ID를 확인해 주세요.');if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size===0||file.size>5*1024*1024)throw new Error('JPG·PNG·WebP 이미지, 파일당 5MB 이하만 가능합니다.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const target=ref(getStorage(getApp(),bucket),`downshop/products/${id}/${crypto.randomUUID()}.${ext}`);await uploadBytes(target,file,{contentType:file.type});return getDownloadURL(target)}

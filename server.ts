@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
 import { adminAuth } from './server/firebase-admin.js';
+import {getPublicShopCatalog} from './server/downshop-api.js';
 import { identityContext, verifyIdentity, sharedPublicImage, invalidateSharedPublicProjects } from './server/shared-content.js';
 import { escapeHtml, scriptJson, stripMetadata, articleBody } from './server/seo.js';
 import { db, HubImage, BlogProject, BlogContent, AgentJob, ChatMessage, AgentThread, ReviewResult, BlogSection, isPublished } from './server/db.js';
@@ -33,7 +34,7 @@ function getVerifiedUser(req: Request) { return (req as any).verifiedUser; }
 
 app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
   const publicRead = req.method === 'GET' && (
-    req.path === '/config-status' || req.path === '/health' ||
+    req.path === '/config-status' || req.path === '/health' || req.path === '/downshop/products' ||
     req.path.startsWith('/images') || req.path.startsWith('/blog/public') ||
     (req.path === '/projects' && req.query.status === 'published')
   );
@@ -51,6 +52,7 @@ app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, siteId }));
+app.get('/api/downshop/products', async (_req, res) => {try {res.set('Cache-Control','no-store').json(await getPublicShopCatalog())} catch {res.status(503).json({error:'상품 정보를 불러오지 못했습니다.'})}});
 
 // Express 4 does not automatically forward rejected async handlers.
 for (const method of ['get', 'post', 'patch', 'delete'] as const) {

@@ -11,6 +11,10 @@
   },
   "routes": [
     {
+      "src": "/downshop-products.json",
+      "dest": "/api/index?__route=/api/downshop/products"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "/api/index?__route=/api/$1"
     },
