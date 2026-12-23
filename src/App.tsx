@@ -1,6 +1,7 @@
 import { relatedArticleLinks } from './lib/public-discovery';
 import {RestaurantCards} from './RestaurantCards';
 import MiloAdSlot from "./MiloAdSlot";
+import MiloOperations from './MiloOperations';
 import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
 import {ReadableText,plainText} from './ReadableText';
 import AboutPage from './AboutPage';
@@ -42,7 +43,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 // Import Firebase client auth and firestore SDK
 import { auth as clientAuth, db as clientDb } from './lib/firebase';
-import { clientRequest, saveProject } from './lib/content-store';
+import { clientRequest, saveProject, listProjects } from './lib/content-store';
 import { collection, getDocs, query } from 'firebase/firestore';
 import { 
   signInWithEmailAndPassword, 
@@ -2443,21 +2444,22 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
         )}
 
         {/* VIEW 3: AGENT CO-PILOT */}
+        {currentView === 'agent' && <MiloOperations userId={currentUser?.uid} admin={currentUser?.email?.toLowerCase()==='cyber924@naver.com'} images={images} loadOwned={listProjects} onSend={handleSendMessage} busy={!!activeJob && activeJob.status!=='done' && activeJob.status!=='failed'} history={messages}/>}
         {currentView === 'agent' && currentUser?.email?.toLowerCase()==='cyber924@naver.com' && <div className="max-w-7xl mx-auto px-6 pt-6"><div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm"><div className="flex flex-wrap justify-between gap-3"><div><strong>마일로 에이전트 매일 발행</strong><p className="mt-1 text-xs text-neutral-600">매일 오전 8시 · 여행, 맛집, 생활 콘텐츠 각 1건</p><p className="mt-1 text-xs text-neutral-600">Gemini 무료 {config?.freeConfigured?'연결 설정됨':'미등록'} · 유료 {config?.paidConfigured?'연결 설정됨':'미등록'} · 공개 자동 원고 무료 우선, 한도 초과 시 유료 전환</p><small>비공개 작업과 채팅은 유료 경로 유지 · 키 등록 상태 기준</small></div><button onClick={toggleDaily} disabled={!dailyReady||dailySaving} className="rounded-lg bg-[#213a30] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{!dailyReady?'설정 확인 중':dailySaving?'저장 중':dailyOn?'매일 발행 끄기':'매일 발행 켜기'}</button></div><p className="mt-2 text-xs text-neutral-500">기본 활성화 · 관리자 로그인 후 오전 8시가 지나면 여행 → 맛집 → 생활 순서로 미발행 글 3건을 자동 처리합니다. 실패한 글은 다시 확인하며 이미 발행된 글은 중복 발행하지 않습니다.</p><div className="mt-2 flex flex-wrap gap-2">{dailyRows.map((x,i)=><span key={i} className="rounded-full bg-white px-3 py-1 text-xs">{['여행','맛집','생활'][i]} · {x}</span>)}</div>{dailyError&&<p className="mt-2 text-xs text-red-700" role="alert">{dailyError}</p>}</div></div>}
         {currentView === 'agent' && (
-          <div className="max-w-7xl mx-auto px-6 py-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-[calc(100vh-140px)]">
+          <div id="milo-chat" className="max-w-7xl mx-auto px-3 sm:px-6 py-8 scroll-mt-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 min-h-[calc(100vh-140px)]">
               
               {/* Left Side: Agent Chat System (5/12 cols) */}
-              <div className="lg:col-span-5 flex flex-col bg-white border border-neutral-200/60 rounded-3xl overflow-hidden shadow-sm h-full max-h-[80vh]">
+              <div className="lg:col-span-5 min-w-0 flex flex-col bg-white border border-neutral-200/60 rounded-3xl overflow-hidden shadow-sm h-full max-h-[80vh]">
                 
                 {/* Header info */}
                 <div className="p-4 border-b border-neutral-100 bg-neutral-50 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Bot className="w-5 h-5 text-[#B23B1E]" />
                     <div>
-                      <h2 className="text-xs font-bold font-serif text-neutral-800">에이전트 콘텐츠 동반자</h2>
-                      <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">CURATION & CRITIC COPILOT</span>
+                      <h2 className="text-xs font-bold font-serif text-neutral-800">마일로 AI 운영 에이전트</h2>
+                      <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">CONTENT · COMMERCE · OPERATIONS</span>
                     </div>
                   </div>
                   {showResetConfirm ? (
@@ -2501,7 +2503,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       </div>
                       <h4 className="font-serif font-semibold text-neutral-700 text-xs">안녕하세요, {currentUser?.name || '에디터'}님</h4>
                       <p className="text-neutral-400 text-[11px] mt-1.5 max-w-xs mx-auto">
-                        자유롭게 원고 제작, 본문-사진 검수, 유사 사진 자동 교정, 초안 저장 또는 발행을 말씀해 보세요. 마이크를 켜고 말하셔도 좋습니다!
+                        전체 운영 현황, 다운샵 상품·가격, 콘텐츠 발행·검수·SEO를 자유롭게 질문하세요. 기존 원고 제작과 발행도 계속 이용할 수 있습니다.
                       </p>
                     </div>
                   ) : (
@@ -2511,7 +2513,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                         className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                       >
                         <div 
-                          className={`max-w-[85%] px-4 py-3 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap ${
+                          className={`max-w-[92%] px-3 sm:px-4 py-3 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words ${
                             m.role === 'user' 
                               ? 'bg-[#B23B1E] text-white rounded-br-none' 
                               : 'bg-neutral-100 text-neutral-800 rounded-bl-none border border-neutral-200/40 font-serif'
@@ -2526,6 +2528,9 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   {/* Quick actions presets - wrapped, no scrollbar, placed above the job status inside the chat container */}
                   <div className="flex flex-wrap gap-1.5 pt-3 border-t border-neutral-100/60 justify-center">
                     {[
+                      '지금까지 발행된 전체 콘텐츠 현황 알려줘.',
+                      '다운샵 상품 가격 및 사진 누락 현황 알려줘.',
+                      '오늘 자동 발행 실적과 미발행 원인 알려줘.',
                       '제주도 사진으로 멋진 에세이 초안 기획과 생성해줘.',
                       '비 오는 날 카페 테이블 사진으로 에세이 써줘.',
                       '작성된 초안 원고의 사진 매칭 검수해줘.',
@@ -2543,7 +2548,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   </div>
 
                   {/* Active Background job state indicator */}
-                  {activeJob && (
+                  {activeJob && activeJob.status !== 'done' && activeJob.status !== 'failed' && (
                     <div className="flex items-center gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono animate-pulse">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       <span>[{activeJob.stage.toUpperCase()}] 에이전트가 단계를 분석하며 수행 중입니다...</span>
@@ -2569,7 +2574,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       value={voiceRecording ? voiceTranscript : agentInput}
                       onChange={(e) => setAgentInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                      placeholder={voiceRecording ? "듣는 중..." : "에이전트에게 콘텐츠 명령을 입력하세요..."}
+                      placeholder={voiceRecording ? "듣는 중..." : "마일로에게 운영·콘텐츠 명령을 입력하세요..."}
                       className="w-full text-xs p-3.5 bg-white border border-neutral-200 rounded-full focus:outline-none focus:border-[#B23B1E] pr-10"
                       disabled={voiceRecording}
                     />
@@ -2587,7 +2592,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
               </div>
 
               {/* Right Side: Active Project Snapshot and Manuscript workspace (7/12 cols) */}
-              <div className="lg:col-span-7 flex flex-col bg-white border border-neutral-200/60 rounded-3xl overflow-hidden shadow-sm p-8 max-h-[80vh] overflow-y-auto">
+              <div className="lg:col-span-7 min-w-0 flex flex-col bg-white border border-neutral-200/60 rounded-3xl overflow-hidden shadow-sm p-8 max-h-[80vh] overflow-y-auto">
                 <div className="flex items-center justify-between border-b border-neutral-100 pb-3 mb-6">
                   <h3 className="font-serif font-bold text-lg text-neutral-800">에이전트 실시간 워크스페이스</h3>
                   <span className="text-[10px] font-mono text-neutral-400">CONTEXT SYNC VIEW</span>

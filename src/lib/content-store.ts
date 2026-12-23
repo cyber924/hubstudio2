@@ -1,5 +1,7 @@
 import {normalizeRestaurantInfo,restaurantSmartTags} from './restaurant-info';
 import { createFirestoreRest } from './firestore-rest';
+import { collectOperations } from './milo-operations';
+import { explicitReadRequest, reportText, scopes, type Scope } from './milo-operations-data';
 
 export function createContentStore(driver:any=createFirestoreRest()) {
 const {user}=driver;
@@ -131,13 +133,26 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
     const now=new Date().toISOString();
     const conversation=[...context.messages,{id:crypto.randomUUID(),role:'user',content:body.message,createdAt:now}];
     await saveThread(body.threadId,conversation);
-    const interpretation=await post('/api/agent/interpret',{messages:conversation.slice(-30),project:context.project,images:context.images});
+    const readScopes=explicitReadRequest(body.message);
+    let interpretation:any;
+    try{interpretation=await post('/api/agent/interpret',{messages:conversation.slice(-30),project:context.project,images:context.images});}catch(e){if(!readScopes)throw e;interpretation={};}
+    if(interpretation.error&&!readScopes)throw new Error(interpretation.error?.message||'에이전트 분석 실패');
     const args=interpretation.toolArguments||{};
     let p=context.project;
     let report=interpretation.replyText||'';
     let result:any={};
-    const tool=interpretation.toolToCall;
-    if(tool==='generateBlog') {
+    const tool=readScopes?'inspectOperations':interpretation.toolToCall;
+    if(tool==='inspectOperations'){
+      const chosen=Array.isArray(args.operationScopes)?args.operationScopes.filter((s:Scope)=>scopes.includes(s)):[];
+      const requested=[...new Set<Scope>([...(readScopes||[]),...chosen])] as Scope[];
+      const data=await collectOperations({requested:requested.length?requested:['overview'],images:context.images,loadOwned:listProjects,allowAdmin:true});
+      const query=typeof args.operationQuery==='string'?args.operationQuery.slice(0,100):'';
+      const facts=reportText(data,query,12);
+      let answer='';
+      try{const ai=await post('/api/agent/analyze-operations',{question:body.message,facts,history:conversation.slice(-5,-1).map((m:any)=>m.role+': '+String(m.content).slice(0,600)).join('\n')});answer=typeof ai.replyText==='string'?ai.replyText:'';}catch{/* Factual report remains available even when Gemini analysis fails. */}
+      report=(answer?answer+'\n\n':'AI 추가 분석 미완료 · 실제 조회 결과를 표시합니다.\n\n')+facts;
+      result={operationReport:{checkedAt:data.checkedAt,sections:data.sections.map(s=>({scope:s.scope,status:s.status,source:s.source,metrics:s.metrics,note:s.note}))}};
+    } else if(tool==='generateBlog') {
       let chosen=context.images.filter(i=>(args.imageIds||[]).includes(i.id));
       if(!chosen.length) chosen=context.images.slice(0,3);
       const generated=await post('/api/blog/generate',{...args,topic:args.topic||body.message,imageIds:chosen.map(i=>i.id),images:chosen});
@@ -165,7 +180,7 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
       report+=`\n\n**원고:** ${p.title}\n**DB 저장:** 완료${tool==='reviewBlog'?`\n**검수:** ${p.review.verdict}`:''}`;
     } else if(tool!=='replyOnly'&&tool) throw new Error('지원하지 않는 에이전트 작업입니다.');
     if (user().uid !== uid) throw new Error('로그인 계정이 변경됐습니다. 다시 시도하세요.');
-    const job=clean({id:'job_'+crypto.randomUUID(),siteId:'hub2',ownerId:uid,threadId:body.threadId,requestId:body.requestId,projectId:p?.id,action:'create',status:'done',stage:'report',autoPublish:!!body.autoPublish,updatedAt:new Date().toISOString(),result:{...result,projectId:p?.id,publishedArticleId:p?.status==='published'?p.id:undefined}});
+    const job=clean({id:'job_'+crypto.randomUUID(),siteId:'hub2',ownerId:uid,threadId:body.threadId,requestId:body.requestId,projectId:p?.id,action:tool==='inspectOperations'?'inspectOperations':'create',status:'done',stage:'report',autoPublish:!!body.autoPublish,updatedAt:new Date().toISOString(),result:{...result,projectId:p?.id,publishedArticleId:p?.status==='published'?p.id:undefined}});
     const reply=clean({id:crypto.randomUUID(),role:'model',content:report,createdAt:new Date().toISOString(),jobId:job.id,projectSnapshot:p});
     await saveThread(body.threadId,[...conversation,reply],job);
     return response(job);

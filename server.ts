@@ -8,7 +8,7 @@ import { identityContext, verifyIdentity, sharedPublicImage, invalidateSharedPub
 import { relatedArticleLinks } from './src/lib/public-discovery.js';
 import { escapeHtml, scriptJson, stripMetadata, articleBody } from './server/seo.js';
 import { db, HubImage, BlogProject, BlogContent, AgentJob, ChatMessage, AgentThread, ReviewResult, BlogSection, isPublished } from './server/db.js';
-import { recommendPlan, generateBlog, reviewBlog, rewriteBlog, interpretAgentRequest } from './server/gemini.js';
+import { recommendPlan, generateBlog, reviewBlog, rewriteBlog, interpretAgentRequest, analyzeOperations } from './server/gemini.js';
 import {geminiStatus} from './server/gemini-routing.js';
 import { isGeminiError } from './server/gemini-errors.js';
 
@@ -408,6 +408,15 @@ app.post('/api/agent/interpret', async (req: Request, res: Response) => {
       },
     });
   }
+});
+
+app.post('/api/agent/analyze-operations', async (req: Request, res: Response) => {
+  const question=typeof req.body.question==='string'?req.body.question.slice(0,2000):'';
+  const facts=typeof req.body.facts==='string'?req.body.facts.slice(0,30000):'';
+  const history=typeof req.body.history==='string'?req.body.history.slice(-3000):'';
+  if(!question||!facts)return res.status(400).json({error:{message:'운영 조회 자료가 필요합니다.'}});
+  // Existing Firebase middleware verifies the signed-in account; this endpoint never writes DB data.
+  try{res.json(await analyzeOperations(question,facts,history));}catch(err:any){res.status(isGeminiError(err)?err.status:500).json({error:{message:'운영 AI 분석을 완료하지 못했습니다.'}});}
 });
 
 const SITE_URL = (process.env.SITE_URL || process.env.APP_URL || 'https://downnara.store').replace(/\/$/, '');
