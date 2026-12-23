@@ -2,6 +2,7 @@ import { relatedArticleLinks } from './lib/public-discovery';
 import {RestaurantCards} from './RestaurantCards';
 import MiloAdSlot from "./MiloAdSlot";
 import MiloOperations from './MiloOperations';
+import DownShopAdmin from './DownShopAdmin';
 import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
 import {ReadableText,plainText} from './ReadableText';
 import AboutPage from './AboutPage';
@@ -194,7 +195,11 @@ export default function App() {
   const [currentView, setCurrentView] = useState<ViewType>(window.location.pathname === '/about' ? 'about' : window.location.pathname.startsWith('/blog/') ? 'blog-view' : ['/webzine', '/blog'].includes(window.location.pathname) ? 'webzine' : 'magazine');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [is404Error, setIs404Error] = useState(false);
+  const [authReady,setAuthReady]=useState(false);
+  const [shopPanel,setShopPanel]=useState(new URLSearchParams(window.location.search).get('panel')==='products');
+  const [shopRevision,setShopRevision]=useState(0);
   const [currentUser, setCurrentUser] = useState<{ uid: string; email: string | null; name: string } | null>(null);
+  const isMiloAdmin=currentUser?.email?.toLowerCase()==='cyber924@naver.com';
   const [config, setConfig] = useState<{ configured: boolean; siteName: string; siteId: string; freeConfigured?:boolean; paidConfigured?:boolean } | null>(null);
 
   // New Webzine States
@@ -380,6 +385,7 @@ export default function App() {
   // Auth Listener Setup
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(clientAuth, (user) => {
+      setAuthReady(true);
       const nextUid = user?.uid || null;
       if (authUidRef.current !== nextUid) {
         setProjectsList([]); setMessages([]); setThreads([]); setActiveJob(null);
@@ -404,8 +410,9 @@ export default function App() {
     fetchConfig();
     loadPublicArticles();
     loadProjects();
-    loadThreads();
+    if(isMiloAdmin)loadThreads();
   }, [currentUser]);
+  useEffect(()=>{if(authReady&&!isMiloAdmin&&currentView==='agent'){setCurrentView('magazine');setShopPanel(false);}},[authReady,isMiloAdmin,currentView]);
 
   // Public article readers resolve images individually; the gallery is needed only for creation and admin publishing.
   const needsGallery=currentView==='magazine'||currentView==='studio'||currentView==='agent'||currentUser?.email?.toLowerCase()==='cyber924@naver.com';
@@ -566,13 +573,13 @@ export default function App() {
       document.querySelector('link[rel="canonical"]')?.setAttribute('href', (['downnara.store','www.downnara.store','hubstudio2.vercel.app'].includes(window.location.hostname) ? 'https://downnara.store' : window.location.origin) + '/about');
       document.querySelector('meta[name="description"]')?.setAttribute('content', '여행과 생활 웹진을 읽고 마일로와 글을 만들며 공개 콘텐츠를 텍스트나 PDF로 보관하는 다운나라 스토어를 소개합니다.');
     } else if (currentView !== 'blog-view') {
-      window.history.replaceState({}, '', currentView === 'magazine' ? '/' : `/?view=${currentView}`);
+      window.history.replaceState({}, '', currentView === 'magazine' ? '/' : `/?view=${currentView}${currentView==='agent'&&shopPanel?'&panel=products':''}`);
       document.querySelector('link[rel="canonical"]')?.setAttribute('href', (['downnara.store','www.downnara.store','hubstudio2.vercel.app'].includes(window.location.hostname) ? 'https://downnara.store' : window.location.origin) + '/');
       document.title = "DOWNNARA.STORE (허브스튜디오2) - 감성 라이프스타일 비주얼 매거진";
       const descEl = document.querySelector('meta[name="description"]');
       if (descEl) descEl.setAttribute('content', "공통 이미지 자산을 감성적 가치로 큐레이션하여 깊이 있는 여행·생활 콘텐츠를 발행하는 라이프스타일 비주얼 매거진 서비스입니다.");
     }
-  }, [currentView, readingArticle]);
+  }, [currentView, readingArticle, shopPanel]);
 
   const checkedFetch = async (url: string, options: RequestInit = {}) => {
     const response = await fetch(url, options);
@@ -1132,6 +1139,8 @@ export default function App() {
 
   // SEND MESSAGE TO AGENT COPILOT
   const handleSendMessage = async (textToSend?: string) => {
+    if(!isMiloAdmin){showToast('관리자만 마일로를 사용할 수 있습니다.','error');return;}
+    if(activeJob && !['done','failed'].includes(activeJob.status))return;
     if (!currentUser) {
       showToast('에이전트 동반자와 프로젝트 대화를 시작하기 위해 우측 상단에서 먼저 로그인해 주세요!', 'info');
       setAuthMode('login');
@@ -1185,10 +1194,9 @@ export default function App() {
         const job = await res.json();
         setActiveJob(job);
         await loadThreadMessages(threadId);
-        await loadProjects();
-        await loadPublicArticles();
-        if (job.projectId) await fetchAndLoadProject(job.projectId);
-        showToast('에이전트 작업과 DB 저장을 완료했습니다.');
+        if(job.result?.shopChange){setShopRevision(n=>n+1);}
+        else if(!job.result?.operationReport){await loadProjects();await loadPublicArticles();if(job.projectId)await fetchAndLoadProject(job.projectId);}
+        showToast(job.result?.shopChange?.verified===false?'상품 변경 결과를 대화에서 확인하세요.':'에이전트 작업과 DB 저장을 완료했습니다.',job.result?.shopChange?.verified===false?'info':'success');
       } else {
         showToast('에이전트 태스크 대기열 등록 실패', 'error');
         setActiveJob(null);
@@ -1523,12 +1531,12 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
           >
             제작 작업실
           </button>
-          <button 
+          {isMiloAdmin&&<button 
             onClick={() => setCurrentView('agent')} 
             className={`hover:text-neutral-900 transition-colors py-1 ${currentView === 'agent' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}
           >
-            에이전트 코파일럿
-          </button>
+            마일로
+          </button>}
           <button 
             onClick={() => setCurrentView('webzine')} 
             className={`hover:text-neutral-900 transition-colors py-1 ${currentView === 'webzine' ? 'text-[#B23B1E] border-b border-[#B23B1E]' : ''}`}
@@ -1647,14 +1655,14 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                     <PenTool className="w-4 h-4" />
                     제작 작업실
                   </button>
-                  <button 
+                  {isMiloAdmin&&<button 
                     onClick={() => { setCurrentView('agent'); setMobileMenuOpen(false); }}
                     className={`flex items-center gap-3.5 text-left py-3.5 px-4 rounded-xl transition-all font-medium text-sm ${currentView === 'agent' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:bg-neutral-100'}`}
                     style={{ minHeight: '48px' }}
                   >
                     <Bot className="w-4 h-4" />
-                    에이전트 코파일럿
-                  </button>
+                    마일로
+                  </button>}
                   <button 
                     onClick={() => { setCurrentView('webzine'); setMobileMenuOpen(false); }}
                     className={`flex items-center gap-3.5 text-left py-3.5 px-4 rounded-xl transition-all font-medium text-sm ${currentView === 'webzine' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:bg-neutral-100'}`}
@@ -2444,9 +2452,10 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
         )}
 
         {/* VIEW 3: AGENT CO-PILOT */}
-        {currentView === 'agent' && <MiloOperations userId={currentUser?.uid} admin={currentUser?.email?.toLowerCase()==='cyber924@naver.com'} images={images} loadOwned={listProjects} onSend={handleSendMessage} busy={!!activeJob && activeJob.status!=='done' && activeJob.status!=='failed'} history={messages} loadHistory={listThreads}/>}
+        {currentView === 'agent' && isMiloAdmin && <MiloOperations onOpenShop={()=>setShopPanel(v=>!v)} shopOpen={shopPanel} userId={currentUser?.uid} admin={currentUser?.email?.toLowerCase()==='cyber924@naver.com'} images={images} loadOwned={listProjects} onSend={handleSendMessage} busy={!!activeJob && activeJob.status!=='done' && activeJob.status!=='failed'} history={messages} loadHistory={listThreads}/>}
+        {currentView==='agent'&&isMiloAdmin&&shopPanel&&<div id="milo-products" className="max-w-7xl mx-auto px-3 sm:px-6 pt-4"><DownShopAdmin embedded revision={shopRevision}/></div>}
         {currentView === 'agent' && currentUser?.email?.toLowerCase()==='cyber924@naver.com' && <div className="max-w-7xl mx-auto px-6 pt-6"><div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm"><div className="flex flex-wrap justify-between gap-3"><div><strong>마일로 에이전트 매일 발행</strong><p className="mt-1 text-xs text-neutral-600">매일 오전 8시 · 여행, 맛집, 생활 콘텐츠 각 1건</p><p className="mt-1 text-xs text-neutral-600">Gemini 무료 {config?.freeConfigured?'연결 설정됨':'미등록'} · 유료 {config?.paidConfigured?'연결 설정됨':'미등록'} · 공개 자동 원고 무료 우선, 한도 초과 시 유료 전환</p><small>비공개 작업과 채팅은 유료 경로 유지 · 키 등록 상태 기준</small></div><button onClick={toggleDaily} disabled={!dailyReady||dailySaving} className="rounded-lg bg-[#213a30] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{!dailyReady?'설정 확인 중':dailySaving?'저장 중':dailyOn?'매일 발행 끄기':'매일 발행 켜기'}</button></div><p className="mt-2 text-xs text-neutral-500">기본 활성화 · 관리자 로그인 후 오전 8시가 지나면 여행 → 맛집 → 생활 순서로 미발행 글 3건을 자동 처리합니다. 실패한 글은 다시 확인하며 이미 발행된 글은 중복 발행하지 않습니다.</p><div className="mt-2 flex flex-wrap gap-2">{dailyRows.map((x,i)=><span key={i} className="rounded-full bg-white px-3 py-1 text-xs">{['여행','맛집','생활'][i]} · {x}</span>)}</div>{dailyError&&<p className="mt-2 text-xs text-red-700" role="alert">{dailyError}</p>}</div></div>}
-        {currentView === 'agent' && (
+        {currentView === 'agent' && isMiloAdmin && (
           <div id="milo-chat" className="max-w-7xl mx-auto px-3 sm:px-6 py-8 scroll-mt-24">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 min-h-[calc(100vh-140px)]">
               
@@ -3241,14 +3250,14 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
           <PenTool className="w-5 h-5" />
           <span className="text-[9px] font-semibold tracking-tight font-sans">작업실</span>
         </button>
-        <button 
+        {isMiloAdmin&&<button 
           onClick={() => setCurrentView('agent')}
           className={`flex flex-col items-center justify-center gap-1 transition-colors ${currentView === 'agent' ? 'text-[#B23B1E]' : 'text-neutral-500 hover:text-neutral-900'}`}
           style={{ minHeight: '48px', minWidth: '55px' }}
         >
           <Bot className="w-5 h-5" />
-          <span className="text-[9px] font-semibold tracking-tight font-sans">에이전트</span>
-        </button>
+          <span className="text-[9px] font-semibold tracking-tight font-sans">마일로</span>
+        </button>}
         <button 
           onClick={() => setCurrentView('webzine')}
           className={`flex flex-col items-center justify-center gap-1 transition-colors ${currentView === 'webzine' ? 'text-[#B23B1E]' : 'text-neutral-500 hover:text-neutral-900'}`}

@@ -1,5 +1,8 @@
 import {normalizeRestaurantInfo,restaurantSmartTags} from './restaurant-info';
 import { createFirestoreRest } from './firestore-rest';
+import {prepareShopChange,shopWriteIntent} from './shop-command';
+import {loadAdminProducts,saveProducts,verifyProduct,removeTestProduct} from './downshop-store';
+import {saveSnapshot} from './milo-snapshot';
 import { collectOperations } from './milo-operations';
 import { explicitReadRequest, reportText, scopes, type Scope } from './milo-operations-data';
 
@@ -68,7 +71,7 @@ async function listThreads(){
   const rows=await driver.query('contentProjects',[['ownerId',uid],['recordType','reviewMessage']]);
   const groups=new Map<string,any>();
   for(const m of rows){
-   if(m.sourceSite!=='hub2'||!m.articleId?.startsWith(`hub2_${uid}_`)||m.articleId===`hub2_${uid}_milo_daily`)continue;
+   if(m.sourceSite!=='hub2'||!m.articleId?.startsWith(`hub2_${uid}_`)||[`hub2_${uid}_milo_daily`,`hub2_${uid}_milo_snapshot`].includes(m.articleId))continue;
    const id=m.articleId.slice(`hub2_${uid}_`.length);
    let t=groups.get(id);if(!t){t={id,messages:[],updatedAt:m.createdAt,title:'새 대화'};groups.set(id,t);}
    t.messages.push({id:m.messageId,role:m.role==='assistant'?'model':m.role,content:m.text,createdAt:m.createdAt,...(m.resultJson?JSON.parse(m.resultJson):{})});
@@ -99,6 +102,7 @@ const { user, owned, clean } = clientStore;
 export const { normalizeProject, listProjects, loadProject, saveProject, publishProject, removeProject, listThreads, loadThread, saveThread } = clientStore;
 
 export async function clientRequest(url:string, options:RequestInit, remote:(url:string,options:RequestInit)=>Promise<Response>, context:{project?:any,images:any[],messages:any[]}) : Promise<Response> {
+  if(url.startsWith('/api/agent/')&&user().email?.toLowerCase()!=='cyber924@naver.com')throw Error('관리자만 마일로를 사용할 수 있습니다.');
   const method=options.method||'GET';
   const body=options.body?JSON.parse(String(options.body)):{};
   const response=(data:any)=>Response.json(data);
@@ -141,11 +145,31 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
     let p=context.project;
     let report=interpretation.replyText||'';
     let result:any={};
-    const tool=readScopes?'inspectOperations':interpretation.toolToCall;
-    if(tool==='inspectOperations'){
+    const tool=shopWriteIntent(body.message)?'manageShop':readScopes?'inspectOperations':interpretation.toolToCall;
+    if(tool==='manageShop'){
+      try{
+        if(!shopWriteIntent(body.message))throw Error('상품 수정 명령이 명확하지 않습니다.');
+        if(user().uid!==uid)throw Error('로그인 계정 변경');
+        if(args.shopAction==='cleanup'){
+          const id=args.shopQuery||'';if(!body.message.includes(id)||!(/삭제|정리/.test(body.message)&&/테스트/.test(body.message)))throw Error('테스트 상품 ID와 테스트 삭제 지시를 명시하세요.');
+          await removeTestProduct(id);report='비공개 테스트 상품 '+id+' 삭제 및 DB 재조회 확인 완료';result={shopChange:{id,action:'cleanup',verified:true}};
+        }else{
+          const items=await loadAdminProducts();const change=prepareShopChange(items,args,body.message);
+          if(user().uid!==uid)throw Error('로그인 계정 변경');
+          await saveProducts([change.after]);
+          const check=await verifyProduct(change.after.id);
+          if(!check.private||!check.public||JSON.stringify(check.private.offers.map(o=>Object.entries(o).sort()))!==JSON.stringify(change.after.offers.map(o=>Object.entries(o).sort()))||check.private.name!==change.after.name||!!check.private.hidden!==!!change.after.hidden)throw Error('DB 저장 요청 후 재조회 불일치 · 상품 관리에서 확인하세요.');
+          if(change.after.hidden?check.public.hidden!==true:(check.public.offers||[]).some((o:any)=>o.kind!=='actual'))throw Error('공개 상품 DB 검증 실패');
+          if(args.shopAction==='field'&&check.private[args.shopField as keyof typeof check.private]!==change.after[args.shopField as keyof typeof change.after])throw Error('수정 필드 재조회 불일치');
+          result={shopChange:{id:change.after.id,detail:change.detail,before:change.before,after:check.private,verified:true}};
+          report='실제 DB 저장 및 재조회 완료\n상품: '+change.after.name+' ('+change.after.id+')\n'+change.detail+'\n저장 시각: '+check.private.updatedAt+'\n가격 변경은 판매처 확인 시각을 초기화하며, 예시 가격은 공개 최저가에 반영하지 않습니다.';
+        }
+      }catch(e:any){report='상품 관리 결과: '+(e.message||'처리 실패');result={shopChange:{verified:false,detail:report}};}
+    }else if(tool==='inspectOperations'){
       const chosen=Array.isArray(args.operationScopes)?args.operationScopes.filter((s:Scope)=>scopes.includes(s)):[];
       const requested=[...new Set<Scope>([...(readScopes||[]),...chosen])] as Scope[];
       const data=await collectOperations({requested:requested.length?requested:['overview'],images:context.images,loadOwned:listProjects,allowAdmin:true});
+      let snapshotNote='';try{await saveSnapshot(data)}catch(e:any){snapshotNote='\n마지막 현황 저장 실패: '+e.message;}
       const query=typeof args.operationQuery==='string'?args.operationQuery.slice(0,100):'';
       const facts=reportText(data,query,12);
       let answer='',prior='';
@@ -155,7 +179,7 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
         }catch{/* Historical data is optional; never replace current DB results. */}
       }
       try{const ai=await post('/api/agent/analyze-operations',{question:body.message,facts,history:conversation.slice(-4,-1).map((m:any)=>m.role+': '+String(m.content).slice(0,300)).join('\n')+prior});answer=typeof ai.replyText==='string'?ai.replyText:'';}catch{/* Factual report remains available even when Gemini analysis fails. */}
-      report=(answer?answer+'\n\n':'AI 추가 분석 미완료 · 실제 조회 결과를 표시합니다.\n\n')+facts;
+      report=(answer?answer+'\n\n':'AI 추가 분석 미완료 · 실제 조회 결과를 표시합니다.\n\n')+facts+snapshotNote;
       result={operationReport:{checkedAt:data.checkedAt,sections:data.sections.map(s=>({scope:s.scope,status:s.status,source:s.source,metrics:s.metrics,note:s.note}))}};
     } else if(tool==='generateBlog') {
       let chosen=context.images.filter(i=>(args.imageIds||[]).includes(i.id));
@@ -185,7 +209,7 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
       report+=`\n\n**원고:** ${p.title}\n**DB 저장:** 완료${tool==='reviewBlog'?`\n**검수:** ${p.review.verdict}`:''}`;
     } else if(tool!=='replyOnly'&&tool) throw new Error('지원하지 않는 에이전트 작업입니다.');
     if (user().uid !== uid) throw new Error('로그인 계정이 변경됐습니다. 다시 시도하세요.');
-    const job=clean({id:'job_'+crypto.randomUUID(),siteId:'hub2',ownerId:uid,threadId:body.threadId,requestId:body.requestId,projectId:p?.id,action:tool==='inspectOperations'?'inspectOperations':'create',status:'done',stage:'report',autoPublish:!!body.autoPublish,updatedAt:new Date().toISOString(),result:{...result,projectId:p?.id,publishedArticleId:p?.status==='published'?p.id:undefined}});
+    const job=clean({id:'job_'+crypto.randomUUID(),siteId:'hub2',ownerId:uid,threadId:body.threadId,requestId:body.requestId,projectId:p?.id,action:tool==='inspectOperations'?'inspectOperations':tool==='manageShop'?'manageShop':'create',status:'done',stage:'report',autoPublish:!!body.autoPublish,updatedAt:new Date().toISOString(),result:{...result,projectId:p?.id,publishedArticleId:p?.status==='published'?p.id:undefined}});
     const reply=clean({id:crypto.randomUUID(),role:'model',content:report,createdAt:new Date().toISOString(),jobId:job.id,projectSnapshot:p});
     await saveThread(body.threadId,[...conversation,reply],job);
     return response(job);

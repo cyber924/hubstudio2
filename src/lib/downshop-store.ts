@@ -1,5 +1,5 @@
 import {getApp} from 'firebase/app';
-import {collection,doc,getDocs,runTransaction} from 'firebase/firestore';
+import {collection,doc,getDocs,getDocFromServer,runTransaction} from 'firebase/firestore';
 import {getDownloadURL,getStorage,ref,uploadBytes} from 'firebase/storage';
 import {auth,db} from './firebase';
 import {mergeProducts,publicItem,validProduct,seedUrl,type ShopProduct,type ShopCatalog} from './downshop-data';
@@ -20,3 +20,6 @@ export async function saveProducts(items:ShopProduct[]){
  }catch(e:any){throw new Error(`${saved}개 저장 완료 후 실패: ${e?.message||'저장 실패'}. 목록을 새로고침하고 다시 확인해 주세요.`)}}return saved;
 }
 export async function uploadProductImage(id:string,file:File){requireAdmin();if(!/^[A-Za-z0-9_-]{1,80}$/.test(id))throw new Error('상품 ID를 확인해 주세요.');if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size===0||file.size>5*1024*1024)throw new Error('JPG·PNG·WebP 이미지, 파일당 5MB 이하만 가능합니다.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const target=ref(getStorage(getApp(),bucket),`downshop/products/${id}/${crypto.randomUUID()}.${ext}`);await uploadBytes(target,file,{contentType:file.type});return getDownloadURL(target)}
+
+export async function verifyProduct(id:string){requireAdmin();const [a,b]=await Promise.all([getDocFromServer(doc(db,privateCollection,id)),getDocFromServer(doc(db,publicCollection,id))]);return {private:a.data() as ShopProduct|undefined,public:b.data()};}
+export async function removeTestProduct(id:string){requireAdmin();if(!/^milo-test-[a-z0-9-]+$/.test(id))throw Error('테스트 전용 상품만 정리할 수 있습니다.');await runTransaction(db,async tx=>{const a=doc(db,privateCollection,id),b=doc(db,publicCollection,id);const [x,y]=await Promise.all([tx.get(a),tx.get(b)]);if(!x.exists()||!x.data().hidden||x.data().source?.name!=='마일로 QA 테스트'||(y.exists()&&!y.data().hidden))throw Error('비공개 테스트 상품 아님');tx.delete(a);tx.delete(b)});const check=await verifyProduct(id);if(check.private||check.public)throw Error('삭제 결과 미확인');}

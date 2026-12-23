@@ -44,6 +44,7 @@ app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
   if (!token) return res.status(401).json({ error: { code: 'UNAUTHENTICATED', message: '로그인이 필요합니다.' } });
   try {
     const user = process.env.FIREBASE_AUTH_EMULATOR_HOST ? await adminAuth().verifyIdToken(token) : await verifyIdentity(token);
+    if(req.path.startsWith("/agent/")&&user.email?.toLowerCase()!=="cyber924@naver.com")return res.status(403).json({error:{code:"FORBIDDEN",message:"관리자만 마일로를 사용할 수 있습니다."}});
     (req as any).verifiedUser = { uid: user.uid, email: user.email, name: user.name };
     identityContext.run({ uid: user.uid, token }, () => next());
   } catch (error: any) {
@@ -586,5 +587,6 @@ if (!process.env.VERCEL) app.listen(PORT, '0.0.0.0', () => {
 });
 
 export default app;
+
 
 
