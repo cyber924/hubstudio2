@@ -13,8 +13,27 @@ export function publicItem(p:ShopProduct):ShopProduct|{id:string;hidden:true}{
 export function mergeProducts(base:ShopProduct[],overrides:Array<ShopProduct|{id:string;hidden:true}>,includeHidden=false){
  const all=new Map(base.map(x=>[x.id,x]));for(const item of overrides)if(item?.id){if(item.hidden&&!includeHidden)all.delete(item.id);else all.set(item.id,item as ShopProduct)}return [...all.values()];
 }
-export function eligibleOffers(offers:ShopOffer[],now=Date.now()){return offers.filter(o=>{const checked=Date.parse(o.checkedAt);return o.kind==='actual'&&o.status==='available'&&o.shipping!==null&&!o.shippingNote&&!!safeUrl(o.url)&&Number.isFinite(checked)&&now-checked>=0&&now-checked<=24*60*60*1000}).sort((a,b)=>(a.price+a.shipping!)-(b.price+b.shipping!))}
-export function pricingSummary(offers:ShopOffer[],now=Date.now()){const eligible=eligibleOffers(offers,now);return {priceStatus:offers.some(o=>o.kind==='actual')?'manual':'unverified',isLive:false,comparisonCount:eligible.length,lowestOffer:eligible.length>=2?{seller:eligible[0].seller,price:eligible[0].price,shipping:eligible[0].shipping,total:eligible[0].price+eligible[0].shipping!,checkedAt:eligible[0].checkedAt,url:eligible[0].url}:null}}
+export function eligibleOffers(offers:ShopOffer[],now=Date.now()){return offers.filter(o=>{const checked=Date.parse(o.checkedAt);return o.kind==='actual'&&o.status==='available'&&o.shipping!==null&&!o.shippingNote&&!!safeUrl(o.url)&&Number.isFinite(checked)&&now-checked>=0&&now-checked<=24*60*60*1000}).sort((a,b)=>(a.price+a.shipping!)-(b.price+b.shipping!)).filter((o,i,arr)=>arr.findIndex(x=>x.seller.trim().toLowerCase()===o.seller.trim().toLowerCase())===i)}
+export const researchUrl='/downshop-research-20261223.json';
+export type ResearchCatalog={date:string;items:Pick<ShopProduct,'id'|'name'|'offers'>[]};
+export const isResearchOffer=(o:ShopOffer)=>!!o.shippingNote?.startsWith('검색 참고 ·');
+export function researchOffers(offers:ShopOffer[]){
+ const unique=new Map<string,ShopOffer>();
+ for(const o of offers){if(o.kind!=='actual'||!isResearchOffer(o)||o.status==='soldout'||!safeUrl(o.url)||!Number.isSafeInteger(o.price)||o.price<=0)continue;
+ const key=o.seller.trim().toLowerCase();const old=unique.get(key);if(!old||o.price<old.price)unique.set(key,o)}
+ return [...unique.values()].sort((a,b)=>a.price-b.price);
+}
+export function mergeResearchProducts(items:ShopProduct[],research:ResearchCatalog,onlyChanged=false){
+ const byId=new Map(research.items.map(p=>[p.id,p]));
+ return items.flatMap(p=>{const r=byId.get(p.id);
+ if(!r||p.hidden||r.name!==p.name)return onlyChanged?[]:[p];
+ const seen=new Set(p.offers.map(o=>o.seller.trim().toLowerCase()));
+ const newOffers=r.offers.filter(o=>{const key=o.seller.trim().toLowerCase();if(seen.has(key)||!isResearchOffer(o)||o.checkedAt||!safeUrl(o.url)||o.price<=0)return false;seen.add(key);return true});
+ const next={...p,offers:[...p.offers,...newOffers],priceStatus:p.offers.some(o=>o.kind==='actual'&&!isResearchOffer(o))?p.priceStatus:'research'};
+ return onlyChanged&&!newOffers.length?[]:[next]});
+}
+export function pricingSummary(offers:ShopOffer[],now=Date.now()){const eligible=eligibleOffers(offers,now);const refs=researchOffers(offers);return {priceStatus:offers.some(o=>o.kind==='actual'&&!isResearchOffer(o))?'manual':refs.length?'research':'unverified',isLive:false,comparisonCount:eligible.length,lowestOffer:eligible.length>=2?{seller:eligible[0].seller,price:eligible[0].price,shipping:eligible[0].shipping,total:eligible[0].price+eligible[0].shipping!,checkedAt:eligible[0].checkedAt,url:eligible[0].url}:null,referenceComparison:{basis:'listed_item_price_excluding_shipping',isLive:false,count:refs.length,lowest:refs.length>=2?{seller:refs[0].seller,price:refs[0].price,url:refs[0].url,note:refs[0].shippingNote}:null}}}
+
 export function validProduct(p:ShopProduct){
  const problems:string[]=[];if(!/^[A-Za-z0-9_-]{1,80}$/.test(p.id))problems.push('상품 ID가 올바르지 않습니다.');
  if(!p.name?.trim()||p.name.length>180)problems.push('상품명은 1~180자로 입력해 주세요.');if(!p.category?.trim())problems.push('카테고리를 입력해 주세요.');

@@ -2,7 +2,7 @@ import {getApp} from 'firebase/app';
 import {collection,doc,getDocs,getDocFromServer,runTransaction} from 'firebase/firestore';
 import {getDownloadURL,getStorage,ref,uploadBytes} from 'firebase/storage';
 import {auth,db} from './firebase';
-import {mergeProducts,publicItem,validProduct,seedUrl,type ShopProduct,type ShopCatalog} from './downshop-data';
+import {mergeProducts,publicItem,validProduct,seedUrl,researchUrl,mergeResearchProducts,type ShopProduct,type ShopCatalog} from './downshop-data';
 const ADMIN='cyber924@naver.com';
 const privateCollection='downShopPrivate',publicCollection='downShopPublic';
 const bucket='gs://studio-9240700230-1dd9a.firebasestorage.app';
@@ -31,4 +31,17 @@ export async function saveVerifiedProduct(next:ShopProduct){
  if(!check.private||!check.public||offers(check.private)!==offers(next)||check.private.name!==next.name||!!check.private.hidden!==!!next.hidden)throw Error('DB 저장 후 재조회 결과가 일치하지 않습니다. 상품 목록을 확인해 주세요.');
  if(next.hidden?check.public.hidden!==true:(check.public.offers||[]).some((o:any)=>o.kind!=='actual'))throw Error('공개 상품 DB 검증 실패');
  return check.private;
+}
+
+export async function importResearchPrices(){
+ requireAdmin();
+ const [items,res]=await Promise.all([loadAdminProducts(),fetch(researchUrl,{cache:'no-store'})]);
+ if(!res.ok)throw Error('가격 조사 자료를 읽지 못했습니다.');
+ const research=await res.json();const next=mergeResearchProducts(items,research,true);
+ let saved=0;const failures:string[]=[];
+ for(let i=0;i<next.length;i+=10){const chunk=next.slice(i,i+10);await saveProducts(chunk);
+  const checks=await Promise.all(chunk.map(async p=>{try{const data=await verifyProduct(p.id);const expected=p.offers.filter(o=>o.kind==='actual');const matches=(a:any[],b:any[])=>a.length===b.length&&a.every(o=>b.some(x=>Object.keys(o).every(k=>o[k]===x[k])));
+  if(!data.private||!data.public||!matches(p.offers,data.private.offers)||!matches(expected,data.public.offers||[]))throw Error('재조회 불일치');return true;}catch(e:any){failures.push(p.id+': '+e.message);return false;}}));saved+=checks.filter(Boolean).length;
+ }
+ return {saved,attempted:next.length,failures};
 }
