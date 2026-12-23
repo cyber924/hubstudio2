@@ -12,3 +12,19 @@ test('explicit seller addition corrected even if model selects wrong action',()=
 test('explicit test registration cannot silently omit named price',()=>{const r=prepareShopChange([],{shopAction:'create'},'테스트 상품 ID milo-test-123 상품명 QA테스트햇반, 판매처 QA테스트몰, 예시 가격 2900원으로 비공개 등록해줘.');assert.equal(r.after.offers[0].price,2900)});
 test('new price menu with real seller, amount and long product link supports empty offers',()=>{const r=prepareShopChange([{...p,offers:[]}],{},'상품 ID ds-1 판매처 테스트 판매몰, 실제 가격 2,900원, 상품 링크 https://example.com/shop/product/detail/12345678901234567890 등록해줘.');assert.equal(r.after.offers[0].seller,'테스트 판매몰');assert.equal(r.after.offers[0].price,2900);assert.equal(r.after.offers[0].kind,'actual');assert.equal(r.after.offers[0].checkedAt,'');});
 test('empty price edits explain new registration, placeholders cannot write',()=>{assert.throws(()=>prepareShopChange([{...p,offers:[]}],{},'상품 ID ds-1 판매처 테스트몰, 실제 가격 2900원에서 2800원으로 수정해줘.'),/가격 신규 등록/);assert.throws(()=>prepareShopChange([p],{},'상품 ID [상품ID] 판매처 [판매처명], 실제 가격 [금액]원, 상품 링크 [HTTPS 상품 링크] 등록해줘.'),/대괄호/)});
+
+test('natural name registration without product ID uses exact DB name',()=>{
+ const product={...p,offers:[]};
+ const r=prepareShopChange([product],{},'햇반 210g 판매처 실제몰, 실제 가격 2900원, 상품 링크 https://example.com/item 등록해줘.');
+ assert.equal(r.after.id,p.id);assert.equal(r.after.offers[0].price,2900);
+});
+test('natural name edit works without AI arguments or product ID',()=>{
+ const product:ShopProduct={...p,offers:[{...p.offers[0],kind:'actual'}]};
+ const r=prepareShopChange([product],{},'햇반 210g 가격 2900원에서 2800원으로 수정해줘.');
+ assert.equal(r.after.offers[0].price,2800);
+});
+test('partial product query never changes ambiguous variants',()=>{
+ assert.throws(()=>prepareShopChange([p,{...p,id:'ds-2',name:'햇반 300g'}],{},'햇반 가격 2800원으로 수정해줘'),/여러 개/);
+});
+test('registered price inquiry is read only',()=>assert.equal(shopWriteIntent('햇반 등록 가격 알려줘'),false));
+test('multiple explicitly named IDs cannot silently mutate one',()=>assert.throws(()=>prepareShopChange([p,{...p,id:'ds-2'}],{},'상품 ID ds-1 및 ds-2 가격 2800원으로 수정해줘'),/한 번에 한 상품/));

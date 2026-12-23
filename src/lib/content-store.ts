@@ -1,7 +1,7 @@
 import {normalizeRestaurantInfo,restaurantSmartTags} from './restaurant-info';
 import { createFirestoreRest } from './firestore-rest';
-import {prepareShopChange,shopWriteIntent,reconcileShopArgs} from './shop-command';
-import {loadAdminProducts,saveProducts,verifyProduct,removeTestProduct} from './downshop-store';
+import {prepareShopChange,shopWriteIntent,reconcileShopArgs,shopSearchIntent,resolveShopProducts,ShopSelectionError} from './shop-command';
+import {loadAdminProducts,saveVerifiedProduct,removeTestProduct} from './downshop-store';
 import {saveSnapshot} from './milo-snapshot';
 import { collectOperations } from './milo-operations';
 import { explicitReadRequest, reportText, scopes, type Scope } from './milo-operations-data';
@@ -139,13 +139,15 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
     await saveThread(body.threadId,conversation);
     const readScopes=explicitReadRequest(body.message);
     let interpretation:any;
-    try{interpretation=await post('/api/agent/interpret',{messages:conversation.slice(-30),project:context.project,images:context.images});}catch(e){if(!readScopes)throw e;interpretation={};}
-    if(interpretation.error&&!readScopes)throw new Error(interpretation.error?.message||'에이전트 분석 실패');
+    try{interpretation=await post('/api/agent/interpret',{messages:conversation.slice(-30),project:context.project,images:context.images});}catch(e){if(!readScopes&&!shopWriteIntent(body.message)&&!shopSearchIntent(body.message))throw e;interpretation={};}
+    if(interpretation.error&&!readScopes&&!shopWriteIntent(body.message)&&!shopSearchIntent(body.message))throw new Error(interpretation.error?.message||'에이전트 분석 실패');
     const args=shopWriteIntent(body.message)?reconcileShopArgs(interpretation.toolArguments||{},body.message):interpretation.toolArguments||{};
     let p=context.project;
     let report=interpretation.replyText||'';
     let result:any={};
-    const tool=shopWriteIntent(body.message)?'manageShop':readScopes?'inspectOperations':interpretation.toolToCall;
+    const searchItems=shopSearchIntent(body.message)?await loadAdminProducts():null;
+    const found=searchItems?resolveShopProducts(searchItems,body.message,args.shopQuery||args.operationQuery):[];
+    const tool=shopWriteIntent(body.message)?'manageShop':found.length?'searchShop':readScopes?'inspectOperations':interpretation.toolToCall;
     if(tool==='manageShop'){
       try{
         if(!shopWriteIntent(body.message))throw Error('상품 수정 명령이 명확하지 않습니다.');
@@ -156,15 +158,16 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
         }else{
           const items=await loadAdminProducts();const change=prepareShopChange(items,args,body.message);
           if(user().uid!==uid)throw Error('로그인 계정 변경');
-          await saveProducts([change.after]);
-          const check=await verifyProduct(change.after.id);
-          if(!check.private||!check.public||JSON.stringify(check.private.offers.map(o=>Object.entries(o).sort()))!==JSON.stringify(change.after.offers.map(o=>Object.entries(o).sort()))||check.private.name!==change.after.name||!!check.private.hidden!==!!change.after.hidden)throw Error('DB 저장 요청 후 재조회 불일치 · 상품 관리에서 확인하세요.');
-          if(change.after.hidden?check.public.hidden!==true:(check.public.offers||[]).some((o:any)=>o.kind!=='actual'))throw Error('공개 상품 DB 검증 실패');
-          if(args.shopAction==='field'&&check.private[args.shopField as keyof typeof check.private]!==change.after[args.shopField as keyof typeof change.after])throw Error('수정 필드 재조회 불일치');
-          result={shopChange:{id:change.after.id,detail:change.detail,before:change.before,after:check.private,verified:true}};
-          report='실제 DB 저장 및 재조회 완료\n상품: '+change.after.name+' ('+change.after.id+')\n'+change.detail+'\n저장 시각: '+check.private.updatedAt+'\n가격 변경은 판매처 확인 시각을 초기화하며, 예시 가격은 공개 최저가에 반영하지 않습니다.';
+          const saved=await saveVerifiedProduct(change.after);
+          if(args.shopAction==='field'&&saved[args.shopField as keyof typeof saved]!==change.after[args.shopField as keyof typeof change.after])throw Error('수정 필드 재조회 불일치');
+          result={shopChange:{id:change.after.id,detail:change.detail,before:change.before,after:saved,verified:true}};
+          report='실제 DB 저장 및 재조회 완료\n상품: '+change.after.name+' ('+change.after.id+')\n'+change.detail+'\n저장 시각: '+saved.updatedAt+'\n가격 변경은 판매처 확인 시각을 초기화하며, 예시 가격은 공개 최저가에 반영하지 않습니다.';
+
         }
-      }catch(e:any){report='상품 관리 결과: '+(e.message||'처리 실패');result={shopChange:{verified:false,detail:report}};}
+      }catch(e:any){report='상품 관리 결과: '+(e.message||'처리 실패');result={shopChange:{verified:false,detail:report,...(e instanceof ShopSelectionError?{candidates:e.candidates.map(p=>p.id),mode:e.mode}:{})}};}
+    }else if(tool==='searchShop'){
+      report='실제 상품 DB 조회 · '+found.length+'개\n'+found.slice(0,15).map(x=>'- '+x.name+' ('+x.id+') · '+(x.offers.length?x.offers.map(o=>o.seller+' '+o.price.toLocaleString('ko-KR')+'원 ('+(o.kind==='actual'?'관리자 등록':'가상 예시')+')').join(', '):'가격 미등록')).join('\n')+'\n오른쪽 작업창에서 상품을 선택해 가격을 관리하세요.';
+      result={shopSearch:{ids:found.map(x=>x.id),selected:found.length===1?found[0].id:undefined}};
     }else if(tool==='inspectOperations'){
       const chosen=Array.isArray(args.operationScopes)?args.operationScopes.filter((s:Scope)=>scopes.includes(s)):[];
       const requested=[...new Set<Scope>([...(readScopes||[]),...chosen])] as Scope[];

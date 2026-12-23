@@ -2,7 +2,8 @@ import { relatedArticleLinks } from './lib/public-discovery';
 import {RestaurantCards} from './RestaurantCards';
 import MiloAdSlot from "./MiloAdSlot";
 import MiloOperations from './MiloOperations';
-import {SHOP_PRICE_REGISTER,SHOP_PRICE_EDIT,SHOP_PRESET_FIELDS} from './lib/shop-presets';
+import {SHOP_PRESET_FIELDS} from './lib/shop-presets';
+import MiloPriceWorkspace,{type PriceWorkspaceRequest} from './MiloPriceWorkspace';
 import DownShopAdmin from './DownShopAdmin';
 import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
 import {ReadableText,plainText} from './ReadableText';
@@ -199,6 +200,8 @@ export default function App() {
   const [authReady,setAuthReady]=useState(false);
   const [shopPanel,setShopPanel]=useState(new URLSearchParams(window.location.search).get('panel')==='products');
   const [shopRevision,setShopRevision]=useState(0);
+  const [priceWorkspace,setPriceWorkspace]=useState<(PriceWorkspaceRequest&{key:number})|null>(null);
+  const openPriceWorkspace=(request:PriceWorkspaceRequest)=>{setPriceWorkspace({...request,key:Date.now()});setTimeout(()=>{if(window.innerWidth<1024)document.getElementById('milo-price-workspace')?.scrollIntoView({behavior:'smooth',block:'start'});},100);};
   const [currentUser, setCurrentUser] = useState<{ uid: string; email: string | null; name: string } | null>(null);
   const isMiloAdmin=currentUser?.email?.toLowerCase()==='cyber924@naver.com';
   const [config, setConfig] = useState<{ configured: boolean; siteName: string; siteId: string; freeConfigured?:boolean; paidConfigured?:boolean } | null>(null);
@@ -1196,9 +1199,13 @@ export default function App() {
         const job = await res.json();
         setActiveJob(job);
         await loadThreadMessages(threadId);
-        if(job.result?.shopChange){setShopRevision(n=>n+1);}
-        else if(!job.result?.operationReport){await loadProjects();await loadPublicArticles();if(job.projectId)await fetchAndLoadProject(job.projectId);}
-        showToast(job.result?.shopChange?.verified===false?'상품 변경 결과를 대화에서 확인하세요.':'에이전트 작업과 DB 저장을 완료했습니다.',job.result?.shopChange?.verified===false?'info':'success');
+        if(job.result?.shopChange){
+          const c=job.result.shopChange;setShopRevision(n=>n+1);
+          if(c.verified&&c.after)openPriceWorkspace({mode:'search',ids:[c.id],selected:c.id,notice:c.detail+' · DB 재조회 완료'});
+          else if(!c.verified&&c.candidates)openPriceWorkspace({mode:c.mode||'search',ids:c.candidates,selected:c.candidates.length===1?c.candidates[0]:undefined,notice:c.detail});
+        } else if(job.result?.shopSearch){openPriceWorkspace({mode:'search',ids:job.result.shopSearch.ids,selected:job.result.shopSearch.selected});}
+        else if(!job.result?.operationReport){setPriceWorkspace(null);await loadProjects();await loadPublicArticles();if(job.projectId)await fetchAndLoadProject(job.projectId);}
+        showToast(job.result?.shopChange?.verified===false?'상품 변경 결과를 대화에서 확인하세요.':job.result?.shopSearch?'상품 DB 조회 완료':'에이전트 작업과 DB 저장을 완료했습니다.',job.result?.shopChange?.verified===false?'info':'success');
       } else {
         showToast('에이전트 태스크 대기열 등록 실패', 'error');
         setActiveJob(null);
@@ -2569,15 +2576,15 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
                 {/* Downshop action examples: templates never execute until explicitly sent. */}
                 <div className="border-t border-neutral-100 bg-white px-4 py-3">
-                  <div className="flex items-center justify-between gap-2 mb-2"><h4 className="text-xs font-semibold text-[#213930]">다운샵 상품 관리 예시</h4><span className="text-[10px] text-neutral-500">실제 정보로 바꾼 뒤 전송</span></div>
+                  <div className="flex items-center justify-between gap-2 mb-2"><h4 className="text-xs font-semibold text-[#213930]">다운샵 상품 관리</h4><span className="text-[10px] text-neutral-500">오른쪽 작업창에서 관리</span></div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                    <button type="button" onClick={()=>{setAgentInput(SHOP_PRICE_REGISTER);document.getElementById('milo-command')?.focus();}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] font-medium hover:border-[#B23B1E]">가격 신규 등록</button>
-                    <button type="button" onClick={()=>{setAgentInput(SHOP_PRICE_EDIT);document.getElementById('milo-command')?.focus();}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] font-medium hover:border-[#B23B1E]">기존 가격 수정</button>
+                    <button type="button" onClick={()=>openPriceWorkspace({mode:'register'})} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] font-medium hover:border-[#B23B1E]">가격 신규 등록</button>
+                    <button type="button" onClick={()=>openPriceWorkspace({mode:'edit'})} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] font-medium hover:border-[#B23B1E]">기존 가격 수정</button>
                     <button type="button" onClick={()=>handleSendMessage('다운샵 실제 가격 미등록 상품 목록 알려줘.')} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] hover:border-[#B23B1E]">가격 미등록 조회</button>
                     <button type="button" onClick={()=>{setAgentInput('다운샵 상품별 등록된 판매처 최저가 비교해줘.');document.getElementById('milo-command')?.focus();}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] hover:border-[#B23B1E]">최저가 비교</button>
                     <button type="button" onClick={()=>{setShopPanel(true);setTimeout(()=>document.getElementById('milo-products')?.scrollIntoView({behavior:'smooth',block:'start'}),100);}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] hover:border-[#B23B1E]">상품 사진 변경</button>
                   </div>
-                  <p className="mt-2 text-[10px] leading-relaxed text-neutral-500">가격이 없으면 판매처·가격·상품 링크를 신규 등록하세요. 확인되지 않은 가격은 자동으로 만들지 않습니다.</p>
+                  <p className="mt-2 text-[10px] leading-relaxed text-neutral-500">상품명으로 검색해 가격을 등록하거나 수정하세요. 마일로에게 자연어로 지시할 수도 있습니다.</p>
                 </div>
 
                 {/* Chat Input panel with Voice recognition support */}
@@ -2623,7 +2630,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   <span className="text-[10px] font-mono text-neutral-400">CONTEXT SYNC VIEW</span>
                 </div>
 
-                {activeProject ? (
+                {priceWorkspace&&isMiloAdmin ? <MiloPriceWorkspace key={priceWorkspace.key} request={priceWorkspace} revision={shopRevision} onSaved={()=>setShopRevision(n=>n+1)} onClose={()=>setPriceWorkspace(null)}/> : activeProject ? (
                   <div className="text-left">
                     <div className="mb-4 inline-flex items-center gap-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-[10px] font-mono uppercase tracking-wider font-semibold">
                       <span>SYNCED WORK: {activeProject.title.slice(0, 25)}...</span>

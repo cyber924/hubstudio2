@@ -23,3 +23,12 @@ export async function uploadProductImage(id:string,file:File){requireAdmin();if(
 
 export async function verifyProduct(id:string){requireAdmin();const [a,b]=await Promise.all([getDocFromServer(doc(db,privateCollection,id)),getDocFromServer(doc(db,publicCollection,id))]);return {private:a.data() as ShopProduct|undefined,public:b.data()};}
 export async function removeTestProduct(id:string){requireAdmin();if(!/^milo-test-[a-z0-9-]+$/.test(id))throw Error('테스트 전용 상품만 정리할 수 있습니다.');await runTransaction(db,async tx=>{const a=doc(db,privateCollection,id),b=doc(db,publicCollection,id);const [x,y]=await Promise.all([tx.get(a),tx.get(b)]);if(!x.exists()||!x.data().hidden||x.data().source?.name!=='마일로 QA 테스트'||(y.exists()&&!y.data().hidden))throw Error('비공개 테스트 상품 아님');tx.delete(a);tx.delete(b)});const check=await verifyProduct(id);if(check.private||check.public)throw Error('삭제 결과 미확인');}
+
+// Both the workspace and Milo use the same transactional write and authoritative re-read.
+export async function saveVerifiedProduct(next:ShopProduct){
+ await saveProducts([next]);const check=await verifyProduct(next.id);
+ const offers=(p:ShopProduct)=>JSON.stringify(p.offers.map(o=>Object.entries(o).sort()));
+ if(!check.private||!check.public||offers(check.private)!==offers(next)||check.private.name!==next.name||!!check.private.hidden!==!!next.hidden)throw Error('DB 저장 후 재조회 결과가 일치하지 않습니다. 상품 목록을 확인해 주세요.');
+ if(next.hidden?check.public.hidden!==true:(check.public.offers||[]).some((o:any)=>o.kind!=='actual'))throw Error('공개 상품 DB 검증 실패');
+ return check.private;
+}
