@@ -8,3 +8,19 @@
 .ds-product-image .ds-image-badge{left:8px;right:auto;bottom:8px;padding:4px 7px;font-size:9px;background:rgba(31,41,32,.8);max-width:calc(100% - 16px)}
 .ds-large .ds-image-badge{font-size:11px;left:12px;bottom:12px}
 @media(max-width:420px){.ds-product-image .ds-image-badge{font-size:8px;padding:3px 5px;left:5px;bottom:5px}.ds-head nav{gap:8px}.ds-head{gap:8px;padding:0 12px}.ds-wrap{padding:0 12px}}
+
+/* Customer-facing product cards */
+.ds-badges{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:flex-start;z-index:1}
+.ds-badge{font-size:10px;font-weight:700;line-height:1.25;border-radius:4px;padding:4px 7px;white-space:nowrap;box-shadow:0 1px 3px #0002}
+.ds-badge-fresh{background:#245b40;color:#fff}.ds-badge-recommend{background:#f9e5a9;color:#66501a}.ds-badge-deal{background:#a63b2e;color:white}.ds-badge-compare{background:#fff;color:#365247}
+.ds-product-link{display:block}.ds-product-link:hover h3{text-decoration:underline}.ds-card{display:flex;flex-direction:column}.ds-card h3{min-height:40px;margin-bottom:4px}
+.ds-clean-price{border:1px solid #e2e6dd;border-radius:10px;background:white;padding:11px;margin-top:8px;flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.ds-price-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ds-price-label{font-size:11px;font-weight:700;color:#52715a}.ds-price-top small{font-size:10px;color:#717c70}
+.ds-clean-offer{border-top:1px solid #edf0ea;padding-top:9px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ds-clean-seller{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:12px}.ds-inline-tag{font-size:9px;border-radius:4px;padding:3px 5px;color:#49694e;background:#edf3e9}
+.ds-clean-amount{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;color:#203e2d}.ds-clean-amount b{font-size:22px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}.ds-delivery{font-size:11px;color:#707a70}.ds-discount{font-size:10px;color:#aa422d}
+.ds-seller-link{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:700;background:#283e32;color:#fff!important;padding:10px 8px;border-radius:6px;margin-top:auto;text-align:center;min-height:35px}
+.ds-clean-detail{padding:18px;gap:12px;margin-top:20px}.ds-clean-detail .ds-clean-offer{padding:15px 0;gap:8px}.ds-clean-detail .ds-clean-amount b{font-size:29px}.ds-clean-detail .ds-clean-seller{font-size:15px}.ds-clean-detail .ds-seller-link{align-self:flex-start;padding:12px 20px}
+.ds-more,.ds-price-info{font-size:11px;color:#707a70;line-height:1.65}.ds-price-info{border-top:1px solid #e3e7de;padding-top:12px;overflow-wrap:anywhere}.ds-price-info summary{cursor:pointer;font-weight:700;color:#45634d}.ds-price-info ul{padding-left:16px}
+.ds-sort{display:flex;align-items:center;gap:7px;font-size:12px;color:#657469}.ds-sort select{border:1px solid #e1e6dd;border-radius:8px;background:white;padding:10px;max-width:100%;font-size:12px}.ds-cats{width:100%}
+@media(max-width:700px){.ds-filters{gap:10px}.ds-sort{width:100%;justify-content:space-between}.ds-badge{font-size:9px;padding:3px 5px}.ds-badges{top:5px;left:5px;right:5px;gap:3px}.ds-clean-price{padding:9px;gap:6px}.ds-clean-amount b{font-size:19px}.ds-clean-seller{font-size:11px}.ds-seller-link{font-size:11px;padding:8px 5px}.ds-inline-tag{font-size:8px}.ds-clean-detail .ds-clean-amount b{font-size:26px}.ds-card h3{min-height:39px}.ds-detail{padding-top:24px}.ds-grid{align-items:stretch}.ds-head nav{flex-wrap:wrap;justify-content:flex-end}}

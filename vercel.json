@@ -23,6 +23,10 @@
       "dest": "/api/index?__route=/"
     },
     {
+      "src": "/shop/?",
+      "dest": "/api/index?__route=/shop"
+    },
+    {
       "src": "/about",
       "dest": "/api/index?__route=/about"
     },

@@ -1,6 +1,7 @@
 export type ShopImage={url:string|null;status:'illustration'|'pending'|'actual';description:string};
 export type ShopOffer={seller:string;price:number;shipping:number|null;url:string;status:'available'|'soldout';checkedAt:string;kind:'actual'|'example';shippingNote?:string};
-export type ShopProduct={id:string;name:string;category:string;source:{name:string;url:string};image?:ShopImage;offers:ShopOffer[];priceStatus:string;brand?:string;description?:string;unit?:string;quantity?:string;barcode?:string;hidden?:boolean;updatedAt?:string};
+import type {PriceMeta} from './downshop-presentation';
+export type ShopProduct={id:string;name:string;category:string;source:{name:string;url:string};image?:ShopImage;offers:ShopOffer[];priceStatus:string;brand?:string;description?:string;unit?:string;quantity?:string;barcode?:string;hidden?:boolean;updatedAt?:string;createdAt?:string;priceMeta?:PriceMeta};
 export type ShopCatalog={schemaVersion:string;items:ShopProduct[]};
 export const seedUrl='/downshop-seed.json';
 export const publicCatalogUrl='/api/downshop/products';

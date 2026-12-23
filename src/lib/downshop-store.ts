@@ -3,6 +3,7 @@ import {collection,doc,getDocs,getDocFromServer,runTransaction} from 'firebase/f
 import {getDownloadURL,getStorage,ref,uploadBytes} from 'firebase/storage';
 import {auth,db} from './firebase';
 import {mergeProducts,publicItem,validProduct,seedUrl,researchUrl,mergeResearchProducts,type ShopProduct,type ShopCatalog} from './downshop-data';
+import {priceMetadata} from './downshop-presentation';
 const ADMIN='cyber924@naver.com';
 const privateCollection='downShopPrivate',publicCollection='downShopPublic';
 const bucket='gs://studio-9240700230-1dd9a.firebasestorage.app';
@@ -15,7 +16,7 @@ export async function saveProducts(items:ShopProduct[]){
   await runTransaction(db,async tx=>{
    const snapshots=await Promise.all(chunk.map(p=>tx.get(doc(db,privateCollection,p.id))));
    for(let k=0;k<chunk.length;k++){const item=chunk[k],current=snapshots[k].data();if((current?.updatedAt||'')!==(item.updatedAt||''))throw new Error(`${item.name}: 다른 곳에서 수정되었습니다. 목록을 새로고침하고 다시 확인해 주세요.`)}
-   const updatedAt=new Date().toISOString();for(const item of chunk){const data={...item,updatedAt};tx.set(doc(db,privateCollection,item.id),data);tx.set(doc(db,publicCollection,item.id),publicItem(data))}
+   const updatedAt=new Date().toISOString();for(const [k,item] of chunk.entries()){const old=snapshots[k].data() as ShopProduct|undefined;const meta=priceMetadata(old,item,updatedAt);const data={...item,updatedAt,...(!old&&!/^ds-\d{3}$/.test(item.id)?{createdAt:updatedAt}:{}),...(meta?{priceMeta:meta}:{})};tx.set(doc(db,privateCollection,item.id),data);tx.set(doc(db,publicCollection,item.id),publicItem(data))}
   });saved+=chunk.length;
  }catch(e:any){throw new Error(`${saved}개 저장 완료 후 실패: ${e?.message||'저장 실패'}. 목록을 새로고침하고 다시 확인해 주세요.`)}}return saved;
 }

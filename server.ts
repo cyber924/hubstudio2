@@ -4,6 +4,7 @@ import fs from 'fs';
 import dotenv from 'dotenv';
 import { adminAuth } from './server/firebase-admin.js';
 import {getPublicShopCatalog} from './server/downshop-api.js';
+import {renderShopHtml,shopPath,validActivity} from './server/downshop-seo.js';
 import { identityContext, verifyIdentity, sharedPublicImage, invalidateSharedPublicProjects } from './server/shared-content.js';
 import { relatedArticleLinks } from './src/lib/public-discovery.js';
 import { escapeHtml, scriptJson, stripMetadata, articleBody } from './server/seo.js';
@@ -40,7 +41,7 @@ app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
     (req.path === '/projects' && req.query.status === 'published')
   );
   const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
-  if (publicRead) return next();
+  if (publicRead || (req.method==='POST' && /^\/downshop\/activity\/[a-zA-Z0-9_-]{1,80}\/(view|click)$/.test(req.path))) return next();
   if (!token) return res.status(401).json({ error: { code: 'UNAUTHENTICATED', message: '로그인이 필요합니다.' } });
   try {
     const user = process.env.FIREBASE_AUTH_EMULATOR_HOST ? await adminAuth().verifyIdToken(token) : await verifyIdentity(token);
@@ -55,6 +56,14 @@ app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, siteId }));
 app.get('/api/downshop/products', async (_req, res) => {try {res.set('Cache-Control','no-store').json(await getPublicShopCatalog())} catch {res.status(503).json({error:'상품 정보를 불러오지 못했습니다.'})}});
+// Anonymous aggregate event telemetry; no identity, device or search terms are recorded.
+app.post('/api/downshop/activity/:id/:type', (req,res)=>{
+ const {id,type}=req.params;const seller=req.body?.seller;
+ if(!validActivity(id,type,seller)||req.headers['sec-fetch-site']==='cross-site')return res.status(400).json({error:'잘못된 상품 이벤트'});
+ console.info('DOWN_SHOP_ACTIVITY',JSON.stringify({id,type,day:new Date().toISOString().slice(0,10)}));
+ res.set('Cache-Control','no-store').status(204).end();
+});
+
 
 // Express 4 does not automatically forward rejected async handlers.
 for (const method of ['get', 'post', 'patch', 'delete'] as const) {
@@ -486,7 +495,17 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
   for (const project of projects) {
     pages.push(`<url><loc>${escapeHtml(SITE_URL + articlePath(project))}</loc><lastmod>${escapeHtml(project.updatedAt)}</lastmod></url>`);
   }
+  try{const shop=await getPublicShopCatalog();pages.push('<url><loc>'+escapeHtml(SITE_URL+'/shop')+'</loc></url>',...shop.items.map(p=>'<url><loc>'+escapeHtml(SITE_URL+shopPath(p.id))+'</loc></url>'));}catch{/* Existing sitemap stays available if shop DB is unavailable. */}
   res.set('Cache-Control', 'no-store').type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.join('')}</urlset>`);
+});
+
+// Server-rendered public shop pages with product-specific metadata and crawlable links.
+app.get('/shop',async(req:Request,res:Response)=>{
+ res.set('Cache-Control','no-store');
+ const raw=req.query.product, id=typeof raw==='string'?raw:null;
+ const shop=await getPublicShopCatalog();
+ const rendered=renderShopHtml(await htmlTemplate(req),shop.items,id,SITE_URL);
+ res.status(rendered.status).type('html').send(rendered.html);
 });
 
 // Resolve legacy category URLs only when the current public article exists.
