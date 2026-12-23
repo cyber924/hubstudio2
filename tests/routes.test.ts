@@ -102,6 +102,10 @@ test('article contains escaped body, unique metadata, safe bootstrap and BlogPos
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.ok(html.includes('읽을 수 있는 본문'));
+  assert.ok(html.includes('aria-label="관련 공개 기사"'));
+  assert.ok(html.includes('href="/blog/test_article_1"'));
+  assert.ok(!html.includes('href="/blog/test_article_0"'));
+  assert.ok(html.includes('window.__RELATED_ARTICLES__'));
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.ok(!html.includes('<script>alert(1)</script>'));
   assert.equal((html.match(/rel="canonical"/g) || []).length, 1);

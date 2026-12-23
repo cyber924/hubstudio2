@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import { adminAuth } from './server/firebase-admin.js';
 import {getPublicShopCatalog} from './server/downshop-api.js';
 import { identityContext, verifyIdentity, sharedPublicImage, invalidateSharedPublicProjects } from './server/shared-content.js';
+import { relatedArticleLinks } from './src/lib/public-discovery.js';
 import { escapeHtml, scriptJson, stripMetadata, articleBody } from './server/seo.js';
 import { db, HubImage, BlogProject, BlogContent, AgentJob, ChatMessage, AgentThread, ReviewResult, BlogSection, isPublished } from './server/db.js';
 import { recommendPlan, generateBlog, reviewBlog, rewriteBlog, interpretAgentRequest } from './server/gemini.js';
@@ -439,6 +440,8 @@ async function getPopulatedHtml(req: Request, res: Response, statusCode: number,
   const description = project.content.description || siteName;
   const canonical = SITE_URL + articlePath(project);
   if (req.path !== articlePath(project)) return res.redirect(308, canonical);
+  // Optional discovery links must never make the existing article unavailable.
+  const related = await db.getProjectsOnSite(siteId).then(items => relatedArticleLinks(items.filter(p => p.siteId === siteId && p.visibility === 'public' && isPublished(p)), project)).catch(() => []);
   const firstImage = project.content.sections.find(section => section.imageId)?.imageId;
   const image = firstImage ? imageUrl(firstImage) : undefined;
   const publishedAt = (project as any).publishedAt || project.updatedAt || project.createdAt;
@@ -458,8 +461,8 @@ async function getPopulatedHtml(req: Request, res: Response, statusCode: number,
     <meta property="article:published_time" content="${escapeHtml(publishedAt)}">
     <meta property="article:modified_time" content="${escapeHtml(project.updatedAt)}">
     <script type="application/ld+json" id="hub-studio-jsonld">${scriptJson(schema)}</script>
-    <script>window.__PRE_RENDERED_PROJECT__=${scriptJson(publicProject(project))};window.__SEO_404__=false;</script></head>`);
-  template = template.replace(/<div id="root">\s*<\/div>/, `<div id="root">${articleBody(project, imageUrl)}</div>`);
+    <script>window.__PRE_RENDERED_PROJECT__=${scriptJson(publicProject(project))};window.__RELATED_ARTICLES__=${scriptJson({articleId:project.publishedArticleId || project.id,items:related})};window.__SEO_404__=false;</script></head>`);
+  template = template.replace(/<div id="root">\s*<\/div>/, `<div id="root">${articleBody(project, imageUrl, related)}</div>`);
   res.status(200).type('html').send(template);
 }
 

@@ -1,3 +1,4 @@
+import { relatedArticleLinks } from './lib/public-discovery';
 import {RestaurantCards} from './RestaurantCards';
 import MiloAdSlot from "./MiloAdSlot";
 import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
@@ -3024,6 +3025,17 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   )}
 
                   <RestaurantCards content={readingArticle.content} />
+
+                  {(() => {
+                    const initial = (window as any).__RELATED_ARTICLES__;
+                    const articleId = readingArticle.publishedArticleId || readingArticle.id;
+                    const links = initial?.articleId === articleId ? initial.items as ReturnType<typeof relatedArticleLinks> : relatedArticleLinks(publicArticles, readingArticle);
+                    return links.length > 0 && <nav aria-label="관련 공개 기사" className="mt-10 border-t border-neutral-200 pt-6">
+                      <h2 className="text-lg font-bold mb-3">함께 읽으면 좋은 글</h2>
+                      <ul className="grid gap-3">{links.map(item => <li key={item.id}><a className="text-[#087a42] hover:underline" href={`/blog/${encodeURIComponent(item.id)}`}>{item.title}</a></li>)}</ul>
+                      <a href="/webzine" className="mt-4 inline-block text-sm text-[#087a42]">전체 웹진 보기</a>
+                    </nav>;
+                  })()}
 
                   {/* Tags footer */}
                   {readingArticle.content.tags && readingArticle.content.tags.length > 0 && (
