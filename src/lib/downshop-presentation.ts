@@ -1,4 +1,4 @@
-import {safeUrl,eligibleOffers,isResearchOffer,type ShopProduct,type ShopOffer} from './downshop-data';
+import {safeUrl,eligibleOffers,isResearchOffer,type ShopProduct,type ShopOffer} from './downshop-data.js';
 export type PriceRecord={seller:string;url:string;price:number;at:string;previousPrice?:number};
 export type PriceMeta={updatedAt:string;history:PriceRecord[]};
 const DAY=86400000;
