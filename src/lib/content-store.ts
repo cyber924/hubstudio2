@@ -148,8 +148,13 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
       const data=await collectOperations({requested:requested.length?requested:['overview'],images:context.images,loadOwned:listProjects,allowAdmin:true});
       const query=typeof args.operationQuery==='string'?args.operationQuery.slice(0,100):'';
       const facts=reportText(data,query,12);
-      let answer='';
-      try{const ai=await post('/api/agent/analyze-operations',{question:body.message,facts,history:conversation.slice(-5,-1).map((m:any)=>m.role+': '+String(m.content).slice(0,600)).join('\n')});answer=typeof ai.replyText==='string'?ai.replyText:'';}catch{/* Factual report remains available even when Gemini analysis fails. */}
+      let answer='',prior='';
+      if(requested.includes('overview')||requested.includes('reports')){
+        try{const saved=(await listThreads()).flatMap((t:any)=>t.messages||[]).filter((m:any)=>m.job?.result?.operationReport?.checkedAt).sort((a:any,b:any)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0]?.job?.result?.operationReport;
+          if(saved)prior='\n이전 저장 운영 보고서 (현재 수치 아님): '+JSON.stringify(saved).slice(0,1800);
+        }catch{/* Historical data is optional; never replace current DB results. */}
+      }
+      try{const ai=await post('/api/agent/analyze-operations',{question:body.message,facts,history:conversation.slice(-4,-1).map((m:any)=>m.role+': '+String(m.content).slice(0,300)).join('\n')+prior});answer=typeof ai.replyText==='string'?ai.replyText:'';}catch{/* Factual report remains available even when Gemini analysis fails. */}
       report=(answer?answer+'\n\n':'AI 추가 분석 미완료 · 실제 조회 결과를 표시합니다.\n\n')+facts;
       result={operationReport:{checkedAt:data.checkedAt,sections:data.sections.map(s=>({scope:s.scope,status:s.status,source:s.source,metrics:s.metrics,note:s.note}))}};
     } else if(tool==='generateBlog') {
@@ -187,4 +192,5 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
   }
   return remote(url,options);
 }
+
 
