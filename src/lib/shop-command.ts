@@ -1,4 +1,5 @@
 import {type ShopProduct,validProduct,safeUrl} from './downshop-data';
+import {SHOP_PRESET_FIELDS} from './shop-presets';
 export type ShopArgs={shopQuery?:string;shopAction?:string;shopField?:string;shopValue?:string;shopSeller?:string;shopPrice?:number;shopOldPrice?:number;shopKind?:string;shopUrl?:string;shopShipping?:number};
 const norm=(s:string)=>s.toLowerCase().replace(/\s+/g,'');
 const contains=(message:string,value:string)=>!!value&&norm(message).includes(norm(value));
@@ -9,11 +10,12 @@ export function reconcileShopArgs(args:ShopArgs,message:string,items:ShopProduct
  const id=message.match(/(?:상품\s*ID\s*)?\b(?:ds-|milo-test-)[a-zA-Z0-9_-]+/i)?.[0]?.replace(/^상품\s*ID\s*/i,'');
  if(id)result.shopQuery=id;
  if(id&&/^milo-test-/.test(id)&&/테스트/.test(message)&&/삭제|정리/.test(message)){result.shopAction='cleanup';return result;}
- const sellerText=message.match(/판매처\s*[:：]?\s*([\p{L}\p{N}_-]+?)(?:을|를)?(?=\s|[,，])/u)?.[1];
+ const labelledSeller=message.match(/판매처\s*[:：]?\s*([^,，\n]+?)\s*[,，]\s*(?:실제|예시|가상)?\s*가격/)?.[1]?.trim();
+ const sellerText=labelledSeller||message.match(/판매처\s*[:：]?\s*([\p{L}\p{N}_-]+?)(?:을|를)?(?=\s|[,，])/u)?.[1];
  const explicitPrice=message.match(/(?:예시|가상|실제)?\s*가격\s*[:：]?\s*([\d,]+)\s*원/);
- if(sellerText&&explicitPrice&&/판매처.{0,45}(?:추가|등록)/.test(message)&&!(/신규\s*상품|상품명.*비공개\s*등록/.test(message))){
+ if(sellerText&&explicitPrice&&/판매처[\s\S]*?(?:추가|등록)/.test(message)&&!(/신규\s*상품|상품명.*비공개\s*등록/.test(message))){
   result.shopAction='addOffer';result.shopSeller=sellerText;result.shopPrice=Number(explicitPrice[1].replace(/,/g,''));
-  const url=message.match(/https:\/\/[^\s,]+/)?.[0];if(url)result.shopUrl=url;
+  const url=message.match(/https:\/\/[^\s,，]+/)?.[0];if(url)result.shopUrl=url;
  }
  if(/상품명.*비공개\s*등록/.test(message)&&id){
   const name=message.match(/상품명\s*[:：]?\s*([^,，]+?)(?=[,，]|\s+판매처|\s+비공개)/)?.[1]?.trim();
@@ -32,6 +34,7 @@ export function reconcileShopArgs(args:ShopArgs,message:string,items:ShopProduct
  return result;
 }
 export function prepareShopChange(items:ShopProduct[],args:ShopArgs,message:string){
+ if(SHOP_PRESET_FIELDS.test(message))throw Error('예시 명령의 대괄호를 실제 상품 정보로 바꾼 뒤 전송하세요.');
  args=reconcileShopArgs(args,message,items);
  if(!shopWriteIntent(message))throw Error('명확한 상품 수정 지시가 필요합니다. DB를 변경하지 않았습니다.');
  const query=args.shopQuery?.trim()||'';
@@ -57,6 +60,7 @@ export function prepareShopChange(items:ShopProduct[],args:ShopArgs,message:stri
   if(args.shopSeller){if(!contains(message,args.shopSeller))throw Error('판매처를 명확히 지정해 주세요.');offers=offers.filter(({o})=>norm(o.seller)===norm(args.shopSeller!))}
   if(args.shopOldPrice!==undefined){if(!money(message,args.shopOldPrice))throw Error('기존 가격 확인 필요');offers=offers.filter(({o})=>o.price===args.shopOldPrice)}
   if(/예시|가상/.test(message))offers=offers.filter(({o})=>o.kind==='example');else offers=offers.filter(({o})=>o.kind==='actual');
+  if(offers.length===0&&!after.offers.some(o=>o.kind===(/예시|가상/.test(message)?'example':'actual')))throw Error('등록된 가격이 없습니다. 가격 신규 등록 예시에서 상품 ID·판매처명·가격·링크를 입력해 주세요.');
   if(offers.length!==1)throw Error('판매처 및 실제/예시 가격을 정확하게 지정해 주세요. 일치하는 판매처: '+(after.offers.map(o=>o.seller+' '+o.price+'원 ('+(o.kind==='example'?'예시':'실제')+')').join(', ')||'없음'));
   const {o}=offers[0];
   if(action==='stock'){if(!/품절|판매중|판매\s*중|재입고/.test(message))throw Error('판매 상태를 지정하세요.');const status=/품절/.test(message)?'soldout':'available';detail=o.seller+' 판매 상태 '+o.status+' → '+status;o.status=status;o.checkedAt='';}

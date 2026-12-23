@@ -2,6 +2,7 @@ import { relatedArticleLinks } from './lib/public-discovery';
 import {RestaurantCards} from './RestaurantCards';
 import MiloAdSlot from "./MiloAdSlot";
 import MiloOperations from './MiloOperations';
+import {SHOP_PRICE_REGISTER,SHOP_PRICE_EDIT,SHOP_PRESET_FIELDS} from './lib/shop-presets';
 import DownShopAdmin from './DownShopAdmin';
 import {dailyEnabled,setDailyEnabled,dailyStatus,processDaily} from './lib/daily';
 import {ReadableText,plainText} from './ReadableText';
@@ -1149,6 +1150,7 @@ export default function App() {
     }
     const rawMsg = textToSend || agentInput;
     if (!rawMsg.trim()) return;
+    if(SHOP_PRESET_FIELDS.test(rawMsg)){showToast('대괄호의 상품 ID, 판매처, 금액, 링크를 실제 정보로 바꾼 뒤 전송하세요.','info');return;}
 
     const reqId = 'req_' + Date.now();
     setAgentInput('');
@@ -2565,6 +2567,19 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                   )}
                 </div>
 
+                {/* Downshop action examples: templates never execute until explicitly sent. */}
+                <div className="border-t border-neutral-100 bg-white px-4 py-3">
+                  <div className="flex items-center justify-between gap-2 mb-2"><h4 className="text-xs font-semibold text-[#213930]">다운샵 상품 관리 예시</h4><span className="text-[10px] text-neutral-500">실제 정보로 바꾼 뒤 전송</span></div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                    <button type="button" onClick={()=>{setAgentInput(SHOP_PRICE_REGISTER);document.getElementById('milo-command')?.focus();}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] font-medium hover:border-[#B23B1E]">가격 신규 등록</button>
+                    <button type="button" onClick={()=>{setAgentInput(SHOP_PRICE_EDIT);document.getElementById('milo-command')?.focus();}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] font-medium hover:border-[#B23B1E]">기존 가격 수정</button>
+                    <button type="button" onClick={()=>handleSendMessage('다운샵 실제 가격 미등록 상품 목록 알려줘.')} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] hover:border-[#B23B1E]">가격 미등록 조회</button>
+                    <button type="button" onClick={()=>{setAgentInput('다운샵 상품별 등록된 판매처 최저가 비교해줘.');document.getElementById('milo-command')?.focus();}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] hover:border-[#B23B1E]">최저가 비교</button>
+                    <button type="button" onClick={()=>{setShopPanel(true);setTimeout(()=>document.getElementById('milo-products')?.scrollIntoView({behavior:'smooth',block:'start'}),100);}} className="rounded-lg border border-neutral-200 px-2 py-2 text-[11px] hover:border-[#B23B1E]">상품 사진 변경</button>
+                  </div>
+                  <p className="mt-2 text-[10px] leading-relaxed text-neutral-500">가격이 없으면 판매처·가격·상품 링크를 신규 등록하세요. 확인되지 않은 가격은 자동으로 만들지 않습니다.</p>
+                </div>
+
                 {/* Chat Input panel with Voice recognition support */}
                 <div className="p-4 border-t border-neutral-100 bg-neutral-50 flex items-center gap-2">
                   <button 
@@ -2579,6 +2594,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
 
                   <div className="flex-grow relative">
                     <input 
+                      id="milo-command"
                       type="text"
                       value={voiceRecording ? voiceTranscript : agentInput}
                       onChange={(e) => setAgentInput(e.target.value)}

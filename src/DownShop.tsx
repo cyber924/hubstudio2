@@ -5,18 +5,19 @@ import {sampleComparisons} from './downshopExamples';
 import {auth} from './lib/firebase';
 import {onAuthStateChanged} from 'firebase/auth';
 import {safeUrl,eligibleOffers,type ShopProduct} from './lib/downshop-data';
+import {displayShopImage} from './lib/downshop-category';
 
 type Offer = {seller:string; price:number; shipping:number|null; url?:string};
 type Item = ShopProduct;
 type Catalog = {schemaVersion:string; items:Item[]};
-const cats=['전체','즉석밥','면·라면','간편식','죽','떡'];
+const cats=['전체','즉석밥','면·라면','간편식','죽','떡','생활용품','기타'];
 const naver=(name:string)=>`https://search.shopping.naver.com/search/all?query=${encodeURIComponent(name)}`;
 
 function ProductImage({item,large=false}:{item:Item;large?:boolean}){
- const [failed,setFailed]=useState(false);
- useEffect(()=>setFailed(false),[item.id]);
- const src=item.image?.status!=='pending'&&!failed?item.image?.url:null;
- return <div className={'ds-visual ds-product-image'+(large?' ds-large':'')}>{src?<><img src={src} alt={item.image?.status==='illustration'?`${item.name} AI 생성 연출 이미지, 실제 상품 사진 아님`:`${item.name} 상품 사진`} loading={large?'eager':'lazy'} onError={()=>setFailed(true)}/>{item.image?.status==='illustration'&&<span className="ds-image-badge">AI 연출 이미지 · 실제 상품 사진 아님</span>}</>:<><ShoppingBag size={large?52:30} strokeWidth={1.2}/><span className="ds-image-pending">상품 이미지 준비 중</span></>}</div>;
+ const [failed,setFailed]=useState<string[]>([]);
+ useEffect(()=>setFailed([]),[item.id,item.image?.url,item.category]);
+ const display=displayShopImage(item,failed),src=display?.url;
+ return <div className={'ds-visual ds-product-image'+(large?' ds-large':'')}>{src?<><img src={src} alt={display?.status==='illustration'?`${item.category} AI 연출 이미지, 실제 상품 사진 아님`:`${item.name} 상품 사진`} loading={large?'eager':'lazy'} decoding="async" onError={()=>setFailed(prev=>[...prev,src])}/>{display?.status==='illustration'&&<span className="ds-image-badge" title="실제 상품 사진이 아닌 AI 연출 이미지">AI 연출 이미지</span>}</>:<><ShoppingBag size={large?52:30} strokeWidth={1.2}/><span className="ds-image-pending">상품 이미지 준비 중</span></>}</div>;
 }
 
 const sortOffers=(offers:Offer[])=>[...offers].sort((a,b)=>(a.shipping===null?Infinity:a.price+a.shipping)-(b.shipping===null?Infinity:b.price+b.shipping));
@@ -26,7 +27,7 @@ function ActualOffers({item,compact=false}:{item:Item;compact?:boolean}){
  const isCurrent=(o:typeof offers[number])=>{const t=Date.parse(o.checkedAt);return Number.isFinite(t)&&Date.now()-t>=0&&Date.now()-t<=24*60*60*1000};
  const comparable=eligibleOffers(offers);
  const lowest=comparable.length>=2?comparable[0]:null;
- return <div className={compact?'ds-card-compare':'ds-compare'} aria-label="관리자 등록 판매 가격"><div className={compact?'ds-card-example-title':'ds-example-label'}>관리자 확인 가격 · 실시간 연동 아님</div>{offers.map((o,i)=>{const total=o.shipping===null?null:o.price+o.shipping;return <div className={compact?'ds-card-offer':'ds-offer'} key={i}><div><strong>{o.seller}</strong>{lowest===o&&<b className="ds-card-low">확인 판매처 중 최저</b>}<small style={{display:'block'}}>상품 {o.price.toLocaleString('ko-KR')}원 · 배송 {o.shipping===null?'확인 필요':o.shipping===0?'무료':o.shipping.toLocaleString('ko-KR')+'원'}</small><small style={{display:'block'}}>{o.status==='soldout'?'품절 · ':''}{o.checkedAt?`확인 ${o.checkedAt}`:'확인일시 없음'}{!isCurrent(o)?' · 재확인 필요':''}{o.shippingNote?` · ${o.shippingNote}`:''}</small></div><div className={compact?'ds-card-offer-row':'ds-offer-total'}><b>{total===null?'총액 확인 필요':total.toLocaleString('ko-KR')+'원'}</b>{!compact&&safeUrl(o.url)&&<a className="ds-source" href={safeUrl(o.url)} target="_blank" rel="noopener noreferrer">판매처 ↗</a>}</div></div>})}<p className="ds-example-foot">{comparable.length>=2?`최근 확인된 ${comparable.length}개 판매처의 1개 주문 기준 예상 금액`:'최저가 비교를 위한 판매처 정보 확인 필요'} · 최종 가격은 판매처에서 확인하세요.</p></div>;
+ return <div className={compact?'ds-card-compare':'ds-compare'} aria-label="관리자 등록 판매 가격"><div className={compact?'ds-card-example-title':'ds-example-label'}>관리자 등록 가격 · 실시간 연동 아님</div>{offers.map((o,i)=>{const total=o.shipping===null?null:o.price+o.shipping;return <div className={compact?'ds-card-offer':'ds-offer'} key={i}><div><strong>{o.seller}</strong>{lowest===o&&<b className="ds-card-low">확인 판매처 중 최저</b>}<small style={{display:'block'}}>상품 {o.price.toLocaleString('ko-KR')}원 · 배송 {o.shipping===null?'확인 필요':o.shipping===0?'무료':o.shipping.toLocaleString('ko-KR')+'원'}</small><small style={{display:'block'}}>{o.status==='soldout'?'품절 · ':''}{o.checkedAt?`확인 ${o.checkedAt}`:'확인일시 없음'}{!isCurrent(o)?' · 재확인 필요':''}{o.shippingNote?` · ${o.shippingNote}`:''}</small></div><div className={compact?'ds-card-offer-row':'ds-offer-total'}><b>{total===null?'총액 확인 필요':total.toLocaleString('ko-KR')+'원'}</b>{!compact&&safeUrl(o.url)&&<a className="ds-source" href={safeUrl(o.url)} target="_blank" rel="noopener noreferrer">판매처 ↗</a>}</div></div>})}<p className="ds-example-foot">{comparable.length>=2?`최근 확인된 ${comparable.length}개 판매처의 1개 주문 기준 예상 금액`:'최저가 비교를 위한 판매처 정보 확인 필요'} · 최종 가격은 판매처에서 확인하세요.</p></div>;
 }
 
 function CardComparison({item}:{item:Item}){
