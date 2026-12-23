@@ -1,4 +1,4 @@
-import {normalizeRestaurantInfo,normalizeRestaurantName} from './restaurant-info';
+import {normalizeRestaurantInfo,normalizeRestaurantName} from './restaurant-info.js';
 export type RestaurantProfile = {id:string; name:string; aliases:string[]; region:string; category:string; address:string; phone:string; hours:string; menu:string; price:string; transit:string; parking:string; tip:string; sourceName:string; sourceUrl:string; reservationUrl?:string; checkedAt:string; origin?:'ai'; reservationNote?:string};
 const date='2026-12-21';
 export const RESTAURANTS: RestaurantProfile[] = [
