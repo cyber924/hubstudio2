@@ -9,6 +9,18 @@ export function reconcileShopArgs(args:ShopArgs,message:string,items:ShopProduct
  const id=message.match(/(?:상품\s*ID\s*)?\b(?:ds-|milo-test-)[a-zA-Z0-9_-]+/i)?.[0]?.replace(/^상품\s*ID\s*/i,'');
  if(id)result.shopQuery=id;
  if(id&&/^milo-test-/.test(id)&&/테스트/.test(message)&&/삭제|정리/.test(message)){result.shopAction='cleanup';return result;}
+ const sellerText=message.match(/판매처\s*[:：]?\s*([\p{L}\p{N}_-]+?)(?:을|를)?(?=\s|[,，])/u)?.[1];
+ const explicitPrice=message.match(/(?:예시|가상|실제)?\s*가격\s*[:：]?\s*([\d,]+)\s*원/);
+ if(sellerText&&explicitPrice&&/판매처.{0,45}(?:추가|등록)/.test(message)&&!(/신규\s*상품|상품명.*비공개\s*등록/.test(message))){
+  result.shopAction='addOffer';result.shopSeller=sellerText;result.shopPrice=Number(explicitPrice[1].replace(/,/g,''));
+  const url=message.match(/https:\/\/[^\s,]+/)?.[0];if(url)result.shopUrl=url;
+ }
+ if(/상품명.*비공개\s*등록/.test(message)&&id){
+  const name=message.match(/상품명\s*[:：]?\s*([^,，]+?)(?=[,，]|\s+판매처|\s+비공개)/)?.[1]?.trim();
+  if(name){result.shopAction='create';result.shopValue=name;}
+  if(sellerText)result.shopSeller=sellerText;
+  if(explicitPrice)result.shopPrice=Number(explicitPrice[1].replace(/,/g,''));
+ }
  const prices=message.match(/([\d,]+)\s*원?\s*(?:에서|→|->)\s*([\d,]+)\s*원/);
  if(prices&&/가격/.test(message)&&/수정|변경|바꿔|고쳐/.test(message)&&!/배송비/.test(message)){
  result.shopAction='price';result.shopOldPrice=Number(prices[1].replace(/,/g,''));result.shopPrice=Number(prices[2].replace(/,/g,''));
@@ -32,6 +44,7 @@ export function prepareShopChange(items:ShopProduct[],args:ShopArgs,message:stri
   const test=/^milo-test-[a-z0-9-]+$/.test(query)&&/테스트/.test(message)&&/비공개/.test(message);
   if(!args.shopValue||!contains(message,args.shopValue)||!(/^[a-zA-Z0-9_-]{1,80}$/.test(query)&&/비공개/.test(message)))throw Error('신규 상품의 고유 ID, 상품명 및 비공개 등록을 명확히 지정해 주세요.');
   const p:ShopProduct={id:query,name:args.shopValue,category:'기타',source:{name:test?'마일로 QA 테스트':'관리자 등록',url:''},hidden:true,offers:[],priceStatus:'unverified'};
+  if(/가격/.test(message)&&args.shopPrice===undefined)throw Error('지정한 가격을 해석하지 못했습니다. 상품을 생성하지 않았습니다.');
   if(args.shopPrice!==undefined){if(!/예시|가상/.test(message)||!money(message,args.shopPrice)||!args.shopSeller||!contains(message,args.shopSeller))throw Error('테스트 예시 가격과 판매처를 명시해 주세요.');p.offers=[{seller:args.shopSeller,price:args.shopPrice,shipping:null,url:'',status:'available',kind:'example',checkedAt:''}]}
   const errors=validProduct(p);if(errors.length)throw Error(errors.join(' '));
   return {before:null,after:p,detail:'비공개 상품 신규 등록'};
