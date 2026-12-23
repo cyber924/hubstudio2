@@ -1,6 +1,6 @@
 import {normalizeRestaurantInfo,restaurantSmartTags} from './restaurant-info';
 import { createFirestoreRest } from './firestore-rest';
-import {prepareShopChange,shopWriteIntent} from './shop-command';
+import {prepareShopChange,shopWriteIntent,reconcileShopArgs} from './shop-command';
 import {loadAdminProducts,saveProducts,verifyProduct,removeTestProduct} from './downshop-store';
 import {saveSnapshot} from './milo-snapshot';
 import { collectOperations } from './milo-operations';
@@ -141,7 +141,7 @@ export async function clientRequest(url:string, options:RequestInit, remote:(url
     let interpretation:any;
     try{interpretation=await post('/api/agent/interpret',{messages:conversation.slice(-30),project:context.project,images:context.images});}catch(e){if(!readScopes)throw e;interpretation={};}
     if(interpretation.error&&!readScopes)throw new Error(interpretation.error?.message||'에이전트 분석 실패');
-    const args=interpretation.toolArguments||{};
+    const args=shopWriteIntent(body.message)?reconcileShopArgs(interpretation.toolArguments||{},body.message):interpretation.toolArguments||{};
     let p=context.project;
     let report=interpretation.replyText||'';
     let result:any={};

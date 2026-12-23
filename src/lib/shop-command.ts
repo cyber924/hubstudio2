@@ -4,7 +4,23 @@ const norm=(s:string)=>s.toLowerCase().replace(/\s+/g,'');
 const contains=(message:string,value:string)=>!!value&&norm(message).includes(norm(value));
 const money=(msg:string,n:number)=>[...msg.matchAll(/\d[\d,]*/g)].some(m=>Number(m[0].replace(/,/g,''))===n);
 export const shopWriteIntent=(message:string)=>!/(블로그|기사|원고|콘텐츠|하지\s*마|하지\s*말|방법|어떻게|가능|수정하지|가정|예를\s*들어)/.test(message)&&/수정|변경|바꿔|등록|추가|비공개|숨겨|공개해|품절|삭제|정리|복원|고쳐|내려|올려/.test(message)&&/다운샵|상품|가격|배송비|판매처|품절|햇반|ds-|milo-test-/.test(message);
+export function reconcileShopArgs(args:ShopArgs,message:string,items:ShopProduct[]=[]):ShopArgs{
+ const result={...args};
+ const id=message.match(/(?:상품\s*ID\s*)?\b(?:ds-|milo-test-)[a-zA-Z0-9_-]+/i)?.[0]?.replace(/^상품\s*ID\s*/i,'');
+ if(id)result.shopQuery=id;
+ if(id&&/^milo-test-/.test(id)&&/테스트/.test(message)&&/삭제|정리/.test(message)){result.shopAction='cleanup';return result;}
+ const prices=message.match(/([\d,]+)\s*원?\s*(?:에서|→|->)\s*([\d,]+)\s*원/);
+ if(prices&&/가격/.test(message)&&/수정|변경|바꿔|고쳐/.test(message)&&!/배송비/.test(message)){
+ result.shopAction='price';result.shopOldPrice=Number(prices[1].replace(/,/g,''));result.shopPrice=Number(prices[2].replace(/,/g,''));
+ }
+ else if(/가격/.test(message)&&/수정|변경|바꿔|고쳐/.test(message)&&!/배송비|등록|추가/.test(message)){
+ const amount=message.match(/([\d,]+)\s*원\s*(?:으로|로)?\s*(?:수정|변경|바꿔|고쳐)/);if(amount){result.shopAction='price';result.shopPrice=Number(amount[1].replace(/,/g,''));}
+ }
+ if(result.shopAction==='price'&&result.shopQuery){const p=items.find(x=>norm(x.id)===norm(result.shopQuery!)||norm(x.name)===norm(result.shopQuery!));const sellers=p?.offers.filter(o=>contains(message,o.seller));if(sellers?.length===1)result.shopSeller=sellers[0].seller;}
+ return result;
+}
 export function prepareShopChange(items:ShopProduct[],args:ShopArgs,message:string){
+ args=reconcileShopArgs(args,message,items);
  if(!shopWriteIntent(message))throw Error('명확한 상품 수정 지시가 필요합니다. DB를 변경하지 않았습니다.');
  const query=args.shopQuery?.trim()||'';
  if(!contains(message,query))throw Error('상품명 또는 상품 ID를 정확하게 알려주세요.');

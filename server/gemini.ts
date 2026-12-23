@@ -288,7 +288,7 @@ ${currentProjSummary}
           topic: { type: Type.STRING }, tone: { type: Type.STRING },
           audience: { type: Type.STRING }, keyword: { type: Type.STRING },
           imageIds: { type: Type.ARRAY, items: { type: Type.STRING } },
-          projectId: { type: Type.STRING }, category: { type: Type.STRING }, tag: { type: Type.STRING }, operationScopes: {type: Type.ARRAY, items:{type:Type.STRING, enum:['overview','content','shop','restaurants','images','daily','seo','ads','reports']}}, operationQuery:{type:Type.STRING},shopQuery:{type:Type.STRING},shopAction:{type:Type.STRING},shopField:{type:Type.STRING},shopValue:{type:Type.STRING},shopSeller:{type:Type.STRING},shopPrice:{type:Type.NUMBER},shopOldPrice:{type:Type.NUMBER},shopShipping:{type:Type.NUMBER},shopUrl:{type:Type.STRING}
+          projectId: { type: Type.STRING }, category: { type: Type.STRING }, tag: { type: Type.STRING }, operationScopes: {type: Type.ARRAY, items:{type:Type.STRING, enum:['overview','content','shop','restaurants','images','daily','seo','ads','reports']}}, operationQuery:{type:Type.STRING},shopQuery:{type:Type.STRING},shopAction:{type:Type.STRING,enum:['price','shipping','stock','addOffer','field','visibility','create','cleanup']},shopField:{type:Type.STRING},shopValue:{type:Type.STRING},shopSeller:{type:Type.STRING},shopPrice:{type:Type.NUMBER},shopOldPrice:{type:Type.NUMBER},shopShipping:{type:Type.NUMBER},shopUrl:{type:Type.STRING}
         }
       },
       replyText: { type: Type.STRING, description: '사용자에게 보여줄 에이전트의 정성스러운 친절한 답변 메세지' }
