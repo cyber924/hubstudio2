@@ -190,7 +190,7 @@ app.post('/api/blog/generate', async (req: Request, res: Response) => {
       selectedImages = (imageIds || []).map((id: string) => db.getImageById(id)).filter(Boolean);
     }
 
-    const blogContent = await generateBlog(topic, { tone: tone || '감성적인 매거진 톤', audience: audience || '2030 여행자', keyword: keyword || topic }, selectedImages as HubImage[],req.body.daily===true&&String(user.email||'').toLowerCase()==='cyber924@naver.com'&&selectedImages.every((x:HubImage)=>x.visibility==='public'));
+    const blogContent = await generateBlog(topic, { tone: tone || '감성적인 매거진 톤', audience: audience || '2030 여행자', keyword: keyword || topic }, selectedImages as HubImage[],String(user.email||'').toLowerCase()==='cyber924@naver.com'&&selectedImages.every((x:HubImage)=>x.visibility==='public'));
 
     const projectId = 'proj_' + Math.random().toString(36).substring(2, 11);
     const project: BlogProject = {

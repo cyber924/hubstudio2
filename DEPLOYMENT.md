@@ -14,6 +14,7 @@
 ## 환경변수
 
 - GEMINI_API_KEY: 기존 서버 키
+- GEMINI_FREE_KEY: 선택. 인증된 관리자의 공개 원고 자동/수동 제작에 무료 우선 적용. 한도·일시 장애·키/모델 접근 오류 시 기존 유료 키로 자동 전환.
 - GEMINI_TEXT_MODEL: 선택. 기본 gemini-3.8-flash
 - FIREBASE_PROJECT_ID=studio-9240700230-1dd9a
 - APP_SITE_ID=hub2
