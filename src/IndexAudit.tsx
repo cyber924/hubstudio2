@@ -12,8 +12,8 @@ export function useIndexAudit(publicOrigin:string){
   let result:AuditResult={url,checkedAt:new Date().toISOString(),http:null,redirected:false,noindex:null,canonical:null,sitemap:null};
   try{
    const [article,map]=await Promise.allSettled([
-    fetch(path,{cache:'no-store',signal:AbortSignal.timeout(15000)}),
-    fetch('/sitemap.xml',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+    fetch(path,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)}),
+    fetch('/sitemap.xml',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
    ]);
    if(article.status==='fulfilled'){
     const r=article.value;result.http=r.status;result.redirected=r.redirected;
@@ -45,7 +45,7 @@ export function AuditResultView({result,onExplain}:{result:AuditResult;onExplain
  const expected=new URL(result.url);
  let canonical='미확인';
  try{if(result.http===200&&result.noindex!==null)canonical=result.canonical?(new URL(result.canonical,result.url).href===expected.href?'경로 일치':'다른 주소'):'없음';}catch{canonical='형식 오류';}
- const verdict=result.http===null?'확인 필요':result.http!==200?'오류 '+result.http:result.redirected?'주소 이동 확인 필요':result.noindex===true?'noindex':result.sitemap===false?'사이트맵 누락':canonical==='다른 주소'||canonical==='형식 오류'?'표준 주소 확인 필요':result.noindex===null||result.sitemap===null||canonical!=='경로 일치'?'확인 필요':'자체 심의 통과';
+ const verdict=result.http===null?'확인 필요':result.http!==200?'오류 '+result.http:result.redirected?'주소 이동 확인 필요':result.noindex===true?'noindex':result.sitemap===false?'사이트맵 누락':canonical==='다른 주소'||canonical==='형식 오류'?'표준 주소 확인 필요':result.noindex===null||result.sitemap===null||canonical!=='경로 일치'?'확인 필요':'기본 항목 통과';
  const lines=['점검 시각: '+new Date(result.checkedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}),'페이지: '+(result.http===null?'미확인':String(result.http))+(result.redirected?' (이동됨)':''),'사이트맵: '+(result.sitemap===null?'미확인':result.sitemap?'포함':'미포함'),'noindex: '+(result.noindex===null?'미확인':result.noindex?'있음':'없음'),'표준 주소: '+canonical+(result.canonical?' · '+result.canonical:''),'자체 심의: '+verdict,...(result.error?[result.error]:[])];
  return <div role="status" style={{fontSize:'13px',lineHeight:1.7,marginTop:8}}>{lines.map(line=><div key={line}>{line}</div>)}<small>현재 브라우저 기준이며 구글봇 접근 결과와 다를 수 있습니다.</small><div>{onExplain&&<button type="button" onClick={()=>onExplain('이 기사 점검 결과를 설명해줘. 추측과 확인된 사실을 구분하고 글을 변경하지 마. '+lines.join(' / '))}>마일로에게 질문</button>}</div></div>;
 }
