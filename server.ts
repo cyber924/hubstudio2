@@ -489,7 +489,7 @@ app.get('/robots.txt', (_req: Request, res: Response) => {
   res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/agent/\nDisallow: /api/projects\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 });
 
-app.get('/sitemap.xml', async (_req: Request, res: Response, next: NextFunction) => {
+app.get('/sitemap.xml', async (_req: Request, res: Response) => {
  try {
   const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
   const pages = ['/', '/about', '/webzine'].map(path => `<url><loc>${escapeHtml(SITE_URL + path)}</loc></url>`);
@@ -498,7 +498,10 @@ app.get('/sitemap.xml', async (_req: Request, res: Response, next: NextFunction)
   }
   const shop=await getPublicShopCatalog();pages.push('<url><loc>'+escapeHtml(SITE_URL+'/shop')+'</loc></url>',...shop.items.map(p=>'<url><loc>'+escapeHtml(SITE_URL+shopPath(p.id))+'</loc></url>'));
   res.set('Cache-Control', 'no-store').type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.join('')}</urlset>`);
- } catch (error) { next(error); }
+ } catch (error) {
+  console.error('Sitemap data unavailable');
+  res.status(503).set('Cache-Control', 'no-store').set('Retry-After', '120').type('text/plain').send('Sitemap temporarily unavailable');
+ }
 });
 
 // Server-rendered public shop pages with product-specific metadata and crawlable links.
