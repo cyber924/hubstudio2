@@ -2463,7 +2463,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
           </div>
         )}
 
-        {isMiloAdmin && <div hidden={currentView!=='content-admin'}><ContentAuditManager articles={publishedWebzineArticles} loading={webzineLoading} error={webzineError} onReload={loadPublishedWebzineArticles} onReport={(text)=>{setAgentInput(text);setCurrentView('agent');setTimeout(()=>document.getElementById('milo-command')?.focus(),0);}}/></div>}
+        {isMiloAdmin && <div hidden={currentView!=='content-admin'}><ContentAuditManager articles={publishedWebzineArticles} loading={webzineLoading} error={webzineError} onReload={loadPublishedWebzineArticles} onReport={async(text)=>{const response=await remoteWithAuth('/api/agent/analyze-operations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:'아래 자체 점검 결과를 간결하게 보고하고, 확인하지 않은 사항은 단정하지 마세요. 사이트맵이나 기사 수정은 실행하지 마세요.',facts:text})});const data=await response.json();return typeof data.replyText==='string'&&data.replyText.trim()?data.replyText:'마일로가 분석 내용을 반환하지 않았습니다.';}}/></div>}
 
         {/* VIEW 3: AGENT CO-PILOT */}
         {currentView === 'agent' && isMiloAdmin && <MiloOperations onOpenShop={()=>setShopPanel(v=>!v)} shopOpen={shopPanel} userId={currentUser?.uid} admin={currentUser?.email?.toLowerCase()==='cyber924@naver.com'} images={images} loadOwned={listProjects} onSend={handleSendMessage} busy={!!activeJob && activeJob.status!=='done' && activeJob.status!=='failed'} history={messages} loadHistory={listThreads}/>}
