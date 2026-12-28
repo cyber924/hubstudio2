@@ -47,6 +47,10 @@
       "dest": "/api/index?__route=/blog/$1"
     },
     {
+      "src": "/llms.txt",
+      "dest": "/api/index?__route=/llms.txt"
+    },
+    {
       "src": "/sitemap.xml",
       "dest": "/api/index?__route=/sitemap.xml"
     },
