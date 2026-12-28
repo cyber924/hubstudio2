@@ -489,14 +489,16 @@ app.get('/robots.txt', (_req: Request, res: Response) => {
   res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/agent/\nDisallow: /api/projects\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 });
 
-app.get('/sitemap.xml', async (_req: Request, res: Response) => {
+app.get('/sitemap.xml', async (_req: Request, res: Response, next: NextFunction) => {
+ try {
   const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
   const pages = ['/', '/about', '/webzine'].map(path => `<url><loc>${escapeHtml(SITE_URL + path)}</loc></url>`);
   for (const project of projects) {
     pages.push(`<url><loc>${escapeHtml(SITE_URL + articlePath(project))}</loc><lastmod>${escapeHtml(project.updatedAt)}</lastmod></url>`);
   }
-  try{const shop=await getPublicShopCatalog();pages.push('<url><loc>'+escapeHtml(SITE_URL+'/shop')+'</loc></url>',...shop.items.map(p=>'<url><loc>'+escapeHtml(SITE_URL+shopPath(p.id))+'</loc></url>'));}catch{/* Existing sitemap stays available if shop DB is unavailable. */}
+  const shop=await getPublicShopCatalog();pages.push('<url><loc>'+escapeHtml(SITE_URL+'/shop')+'</loc></url>',...shop.items.map(p=>'<url><loc>'+escapeHtml(SITE_URL+shopPath(p.id))+'</loc></url>'));
   res.set('Cache-Control', 'no-store').type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.join('')}</urlset>`);
+ } catch (error) { next(error); }
 });
 
 // Server-rendered public shop pages with product-specific metadata and crawlable links.
