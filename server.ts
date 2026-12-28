@@ -491,12 +491,20 @@ app.get('/robots.txt', (_req: Request, res: Response) => {
 
 app.get('/sitemap.xml', async (_req: Request, res: Response) => {
  try {
-  const projects = (await db.getProjectsOnSite(siteId)).filter(isPublished);
-  const pages = ['/', '/about', '/webzine'].map(path => `<url><loc>${escapeHtml(SITE_URL + path)}</loc></url>`);
-  for (const project of projects) {
-    pages.push(`<url><loc>${escapeHtml(SITE_URL + articlePath(project))}</loc><lastmod>${escapeHtml(project.updatedAt)}</lastmod></url>`);
-  }
-  const shop=await getPublicShopCatalog();pages.push('<url><loc>'+escapeHtml(SITE_URL+'/shop')+'</loc></url>',...shop.items.map(p=>'<url><loc>'+escapeHtml(SITE_URL+shopPath(p.id))+'</loc></url>'));
+  const projects = (await db.getProjectsOnSite(siteId)).filter(project => project.siteId === siteId && project.visibility === 'public' && isPublished(project));
+  const pages: string[] = [];
+  const seen = new Set<string>();
+  const addPage = (path: string, lastModified?: string) => {
+    const url = SITE_URL + path;
+    if (seen.has(url)) return;
+    seen.add(url);
+    const time = lastModified ? Date.parse(lastModified) : NaN;
+    const lastmod = Number.isFinite(time) ? '<lastmod>'+new Date(time).toISOString()+'</lastmod>' : '';
+    pages.push('<url><loc>'+escapeHtml(url)+'</loc>'+lastmod+'</url>');
+  };
+  for (const path of ['/', '/about', '/webzine']) addPage(path);
+  for (const project of projects) addPage(articlePath(project), project.updatedAt);
+  const shop=await getPublicShopCatalog();addPage('/shop');for (const product of shop.items) addPage(shopPath(product.id));
   res.set('Cache-Control', 'no-store').type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.join('')}</urlset>`);
  } catch (error) {
   console.error('Sitemap data unavailable');
