@@ -1,3 +1,4 @@
+import {useIndexAudit, AuditResultView} from './IndexAudit';
 import { relatedArticleLinks } from './lib/public-discovery';
 import {RestaurantCards} from './RestaurantCards';
 import MiloAdSlot from "./MiloAdSlot";
@@ -193,6 +194,7 @@ function BrandMark() {
 type ViewType = 'about' | 'magazine' | 'studio' | 'agent' | 'webzine' | 'projects' | 'blog-view';
 
 export default function App() {
+  const indexAudit = useIndexAudit('https://downnara.store');
   // Navigation & Core States
   const [currentView, setCurrentView] = useState<ViewType>(window.location.pathname === '/about' ? 'about' : window.location.pathname.startsWith('/blog/') ? 'blog-view' : ['/webzine', '/blog'].includes(window.location.pathname) ? 'webzine' : 'magazine');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -2688,6 +2690,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
               <p className="text-neutral-400 text-xs mt-1">내가 생성, 교정, 검수 중이거나 공식 발행한 소유 매거진 프로젝트 목록입니다.</p>
             </div>
 
+            {currentUser && <div className="mb-4"><button type="button" disabled={!!indexAudit.progress} onClick={()=>void indexAudit.runMany(projectsList.filter(p=>p.status==='published' && p.publishedArticleId).map(p=>'/blog/'+encodeURIComponent(p.publishedArticleId!)))} className="border rounded-lg px-3 py-2 text-sm">공개 기사 일괄 점검</button> <span role="status">{indexAudit.progress}</span></div>}
             {currentUser && projectsNotice && <p role="status" className="mb-5 rounded-xl border border-neutral-200 bg-white px-5 py-4 text-sm text-neutral-600">{projectsNotice}</p>}
             {!currentUser ? (
               <div className="bg-white border rounded-2xl p-8 text-center"><p>로그인하면 내 보관함을 확인할 수 있습니다.</p><button className="mt-4 underline" onClick={() => setAuthModalOpen(true)}>로그인</button></div>
@@ -2725,6 +2728,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                       </div>
 
                       <h3 className="font-serif font-bold text-lg text-neutral-900 line-clamp-2">{proj.content.title || proj.title}</h3>
+                      {proj.status==='published' && proj.publishedArticleId && <div><button type="button" disabled={!!indexAudit.progress} onClick={()=>void indexAudit.run('/blog/'+encodeURIComponent(proj.publishedArticleId!))} className="border rounded px-2 py-1 mt-2 text-xs">AI 점검</button>{indexAudit.results['/blog/'+encodeURIComponent(proj.publishedArticleId)] && <AuditResultView result={indexAudit.results['/blog/'+encodeURIComponent(proj.publishedArticleId)]} onExplain={isMiloAdmin ? (text)=>{setAgentInput(text);setCurrentView('agent');} : undefined}/>}</div>}
                       <p className="text-neutral-500 text-xs mt-2 line-clamp-3 leading-relaxed">{proj.content.description}</p>
                       
                       <div className="text-[11px] font-mono text-neutral-400 mt-4 space-y-1">
@@ -2776,6 +2780,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
             <div className="border-b border-neutral-200 pb-5 mb-8 text-left flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-serif font-bold text-neutral-900">공식 웹진 아카이브</h1>
+                {isMiloAdmin && <div className="mt-3"><button type="button" disabled={!!indexAudit.progress} onClick={()=>void indexAudit.runMany(publishedWebzineArticles.map(p=>'/blog/'+encodeURIComponent(p.publishedArticleId||p.id)))} className="border rounded-lg px-3 py-2 text-sm">공개 기사 전체 일괄 점검</button> <span role="status">{indexAudit.progress}</span></div>}
                 <p className="text-neutral-400 text-xs mt-1">심사를 거쳐 최고 랭킹 점수를 획득하고 공식 발간된 슬로우 라이프스타일 저널 목록입니다.</p>
               </div>
               <div className="bg-neutral-100 px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-mono text-neutral-500">
@@ -2815,7 +2820,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                     return (
                       <div 
                         key={proj.id}
-                        className="bg-white border border-neutral-200/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-[500px] justify-between"
+                        className="bg-white border border-neutral-200/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col min-h-[500px] justify-between"
                       >
                         {/* Article Representative Image cover */}
                         <div className="h-48 overflow-hidden bg-neutral-100 relative group">
@@ -2832,6 +2837,7 @@ ${content.faq.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`;
                           <h3 className="font-serif font-extrabold text-lg text-neutral-900 mt-1.5 line-clamp-2 leading-snug">
                             <a href={`/blog/${encodeURIComponent(proj.publishedArticleId || proj.id)}`}>{proj.content.title || proj.title}</a>
                           </h3>
+                          {isMiloAdmin && <div><button type="button" disabled={!!indexAudit.progress} onClick={()=>void indexAudit.run('/blog/'+encodeURIComponent(proj.publishedArticleId||proj.id))} className="border rounded px-2 py-1 mt-2 text-xs">AI 점검</button>{indexAudit.results['/blog/'+encodeURIComponent(proj.publishedArticleId||proj.id)] && <AuditResultView result={indexAudit.results['/blog/'+encodeURIComponent(proj.publishedArticleId||proj.id)]} onExplain={(text)=>{setAgentInput(text);setCurrentView('agent');}}/>}</div>}
                           <p className="text-neutral-500 text-xs mt-2 line-clamp-3 leading-relaxed">
                             {proj.content.description}
                           </p>
