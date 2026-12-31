@@ -18,7 +18,7 @@ const getAiClient = (apiKey:string) => {
   });
 };
 
-const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || 'gemini-3.8-flash';
+const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite';
 
 // Helpler to safely call Gemini with JSON schema output
 async function generateJson<T>(prompt: string, schema: any, systemInstruction?: string,freeFirst=false): Promise<T> {

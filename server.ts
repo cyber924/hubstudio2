@@ -84,7 +84,7 @@ app.get('/api/config-status', async (req: Request, res: Response) => {
     ...geminiStatus(),
     storageMode: 'firebase-client',
     serverStorageCredentialsRequired: false,
-    geminiModel: process.env.GEMINI_TEXT_MODEL || 'gemini-3.8-flash',
+    geminiModel: process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite',
     siteId,
     siteName,
     imageHubReachable: true,
